@@ -1,0 +1,10 @@
+# Kham pha nhanh bang sampleMetadata cua curatedMetagenomicData (khong tai du lieu dem).
+suppressMessages(library(curatedMetagenomicData))
+library(data.table)
+m <- as.data.table(sampleMetadata)
+cat(nrow(m), "samples,", uniqueN(m$study_name), "studies\n")
+print(names(m))
+print(m[, .N, by = study_condition][order(-N)], nrows = 60)
+print(m[, .N, by = body_site])
+print(m[, .N, by = age_category])
+print(m[, .N, by = disease][order(-N)][1:40])

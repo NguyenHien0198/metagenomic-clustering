@@ -1,0 +1,14 @@
+disease_set,subset,n,term,df,R2,p
+CRC,all,1314,cohort,9,0.0865,0.001
+CRC,all,1314,disease,1,0.0052,0.001
+CRC,all,1314,Residual,1303,0.9079,
+CRC,all,1314,Total,1313,1,
+CRC,patients,660,cohort,9,0.0923,0.001
+CRC,patients,660,Residual,650,0.9077,
+CRC,patients,660,Total,659,1,
+IBD,patients,640,cohort,4,0.0539,0.001
+IBD,patients,640,Residual,635,0.9461,
+IBD,patients,640,Total,639,1,
+IBD,NielsenHB_2014,317,disease,1,0.0256,0.001
+IBD,NielsenHB_2014,317,Residual,315,0.9744,
+IBD,NielsenHB_2014,317,Total,316,1,

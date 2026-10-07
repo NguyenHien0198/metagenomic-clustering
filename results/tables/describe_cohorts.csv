@@ -1,0 +1,16 @@
+disease_set,study_name,country,n,n_case,n_control,age_median,female_pct,bmi_median,reads_median_M,platform,richness_median,species_detected
+CRC,FengQ_2015,AUT,107,46,61,68.0,40.2,28.3,52.9,IlluminaHiSeq,114,578
+CRC,GuptaA_2019,IND,59,29,30,57.0,50.8,20.8,8.5,IlluminaNextSeq,45,308
+CRC,HanniganGD_2017,"CAN,USA",55,27,28,56.0,43.6,27.21065441,6.1,IlluminaHiSeq,44,263
+CRC,ThomasAM_2018a,ITA,53,29,24,69.0,32.1,25.0,87.1,IlluminaHiSeq,77,435
+CRC,ThomasAM_2018b,ITA,60,32,28,59.0,35.0,25.371083185,39.4,IlluminaHiSeq,112,503
+CRC,VogtmannE_2016,USA,104,52,52,63.0,28.8,24.06826297,66.6,IlluminaHiSeq,116,539
+CRC,WirbelJ_2018,DEU,125,60,65,60.0,41.6,25.2,46.7,IlluminaHiSeq,100,537
+CRC,YachidaS_2019,JPN,509,258,251,64.0,41.7,22.5895514361,43.4,IlluminaHiSeq,88,696
+CRC,YuJ_2015,CHN,128,74,54,64.0,36.7,23.5,58.5,IlluminaHiSeq,110,575
+CRC,ZellerG_2014,FRA,114,53,61,64.0,50.0,25.0,61.8,IlluminaHiSeq,121,629
+IBD,HMP_2019_ibdmdb,USA,69,55,14,38.0,55.1,24.15,24.6,IlluminaHiSeq,53,328
+IBD,HallAB_2017,USA,32,20,12,,0.0,,30.4,IlluminaMiSeq,70,315
+IBD,LiJ_2014,"CHN,DNK,ESP",139,129,10,41.0,54.0,23.93948099,75.5,IlluminaHiSeq,113,576
+IBD,NielsenHB_2014,"DNK,ESP",317,81,236,50.0,55.2,25.7255174,56.0,IlluminaHiSeq,89,567
+IBD,VilaAV_2018,NLD,355,355,0,,63.9,,21.0,IlluminaHiSeq,72,585

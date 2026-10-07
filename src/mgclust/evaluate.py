@@ -1,0 +1,46 @@
+"""Classification metrics and bootstrap confidence intervals."""
+import numpy as np
+from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score, roc_curve
+
+
+def sens_at_spec(y, p, spec=0.90):
+    """Sensitivity at the threshold giving at least `spec` specificity."""
+    fpr, tpr, _ = roc_curve(y, p)
+    ok = fpr <= 1 - spec
+    return float(tpr[ok].max()) if ok.any() else 0.0
+
+
+def metrics(y, p):
+    y, p = np.asarray(y), np.asarray(p)
+    return {
+        "auc": roc_auc_score(y, p),
+        "auprc": average_precision_score(y, p),
+        "sens_at_spec90": sens_at_spec(y, p),
+        "brier": brier_score_loss(y, p),
+    }
+
+
+def _stratified_resample(y, rng):
+    idx_pos, idx_neg = np.flatnonzero(y == 1), np.flatnonzero(y == 0)
+    return np.concatenate([rng.choice(idx_pos, idx_pos.size), rng.choice(idx_neg, idx_neg.size)])
+
+
+def bootstrap_auc(y, p, n_boot=1000, seed=0, alpha=0.05):
+    """Point AUC and percentile CI, resampling cases and controls separately."""
+    y, p = np.asarray(y), np.asarray(p)
+    rng = np.random.default_rng(seed)
+    boots = [roc_auc_score(y[i], p[i]) for i in (_stratified_resample(y, rng) for _ in range(n_boot))]
+    lo, hi = np.quantile(boots, [alpha / 2, 1 - alpha / 2])
+    return roc_auc_score(y, p), lo, hi
+
+
+def bootstrap_delta_auc(y, p1, p2, n_boot=1000, seed=0, alpha=0.05):
+    """Paired bootstrap of AUC(p1) - AUC(p2) on the same samples."""
+    y, p1, p2 = map(np.asarray, (y, p1, p2))
+    rng = np.random.default_rng(seed)
+    d = []
+    for _ in range(n_boot):
+        i = _stratified_resample(y, rng)
+        d.append(roc_auc_score(y[i], p1[i]) - roc_auc_score(y[i], p2[i]))
+    lo, hi = np.quantile(d, [alpha / 2, 1 - alpha / 2])
+    return roc_auc_score(y, p1) - roc_auc_score(y, p2), lo, hi
