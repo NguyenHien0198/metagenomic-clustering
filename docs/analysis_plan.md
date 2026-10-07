@@ -2,7 +2,7 @@
 
 **Title.** Do deep latent spaces reveal reproducible gut microbiome clusters? A pre-registered, simulation-calibrated multi-cohort test in colorectal cancer and inflammatory bowel disease.
 
-**Version.** 1.0 (07 Oct 2026). To be frozen and registered on OSF (template: *Preregistration for Secondary Data Analysis*) before any clustering, dimensionality reduction or autoencoder training is run on real data.
+**Version.** 1.1 (07 Oct 2026; 1.0 revised after end-to-end tests on simulated data, see §10). To be frozen and registered on OSF (template: *Preregistration for Secondary Data Analysis*) before any clustering, dimensionality reduction or autoencoder training is run on real data.
 
 **Code.** `metagenomic-clustering/` (this repository). The commit hash of the registered version will be cited in the OSF entry. Development history before registration: `docs/e0_development_notes.md`, `docs/literature_check.md`.
 
@@ -49,27 +49,29 @@ Each hypothesis has a decision rule fixed in §7. Supported and unsupported outc
 
 ## 5. Methods
 
-**Representation (tested).** Fully connected autoencoder, encoder 128–64–16, symmetric decoder, ReLU, dropout 0.1, weight decay 1e-4, Adam (lr 1e-3, batch 64), MSE loss on standardised CLR input, early stopping on a 10% validation split (patience 20, max 500 epochs). Trained with 10 seeds; results summarised over seeds; stability reported as mean pairwise linear CKA. Latent size 16 was fixed on simulations (§6, E0 development).
+**Representation (tested).** Fully connected autoencoder, encoder 128–64–16, symmetric decoder, ReLU, dropout 0.1, weight decay 1e-4, Adam (lr 1e-3, batch 64), MSE loss on standardised CLR input, early stopping on a 10% validation split (patience 20, max 500 epochs). Trained with 5 seeds; H1/H2 decisions use the median over seeds; stability reported as mean pairwise linear CKA. Latent size 16 was fixed on simulations (§6, E0 development).
 
 **Representation (matched comparator, H1b).** PCA with 16 components on the same standardised CLR input.
 
 **Clustering model for both.** Gaussian mixture with **diagonal** covariance (reg_covar 1e-4, 10 initialisations), k ∈ {1,…,8}; returns posterior membership probabilities. The configuration (AE latent 16 + diagonal GMM) was selected on simulated data by a rule fixed before the grid results were seen (highest detection rate with zero false positives; `docs/e0_development_notes.md` §3, §5).
 
-**Classical baselines.** PAM on Jensen–Shannon divergence of genus-level profiles, k by Calinski–Harabasz (Arumugam et al. 2011); Dirichlet-multinomial mixture on estimated counts, k by Laplace approximation (Holmes et al. 2012); k-means on CLR (10 initialisations).
+**Classical baselines.** PAM on Jensen–Shannon divergence of genus-level profiles (Arumugam et al. 2011), k* by the prediction-strength rule below, Calinski–Harabasz reported as secondary; Dirichlet-multinomial mixture on genus-level counts (Holmes et al. 2012), k* by the Laplace approximation (its standard criterion, k = 1 admissible), prediction strength at k* reported as secondary — applying the prediction-strength rule to DMM needs ~200 DMM fits per dataset and is not feasible; k-means on CLR (10 initialisations).
 
-**Number of clusters.** For every method, k* = the largest k whose mean prediction strength (Tibshirani & Walther 2005; 2-fold, 50 random splits, 10 initialisations per fit) is ≥ 0.8; k* = 1 if none. BIC and gap statistic are reported as secondary criteria. The 0.8 threshold was retained because it was the only threshold with zero false positives for all methods on simulations (lowering to 0.7 raised k-means false positives to 30%).
+**Number of clusters.** For every method except DMM, k* = the largest k whose mean prediction strength (Tibshirani & Walther 2005; 2-fold, 50 random splits, 10 initialisations per fit) is ≥ 0.8; k* = 1 if none. BIC and gap statistic are reported as secondary criteria. The 0.8 threshold was retained because it was the only threshold with zero false positives for all methods on simulations (lowering to 0.7 raised k-means false positives to 30%).
 
 **Classifiers (H3, CRC).** Same learner for every configuration: L1-logistic regression with C chosen by inner leave-cohort-out CV (primary); random forest, 500 trees (secondary).
 - A: CLR features (reference; already run, §10)
-- B: autoencoder latent representation
-- C: latent representation + GMM posterior membership probabilities
-- D: cluster-stratified mixture of experts — one classifier per cluster, prediction = posterior-weighted average
+- B: autoencoder latent representation only (descriptive: diagnostic signal retained by the unsupervised latent space)
+- C: CLR features + GMM posterior membership probabilities
+- D: cluster-stratified mixture of experts on CLR features — one classifier per cluster, trained with the posterior as sample weight; prediction = posterior-weighted average
+
+C and D keep the features of A and only add cluster information, so H3 tests the value of the clusters, not the information loss of the latent space. In end-to-end tests on simulated data, a latent-only model (B) reached LOCO AUC 0.53–0.58 whereas CLR features (A) reached 0.76, because the unsupervised latent space retains the dominant variation (clusters, cohort) and drops a weaker disease signal (§10).
 
 ## 6. Experiments
 
 **E0 — calibration on simulated data (registered run).** SparseDOSSA2 (Ma et al. 2021) with a template fitted to the CRC control samples (`fit_SparseDOSSA2`). Scenarios: (a) no structure; (b) a continuous gradient (one N(0,1) covariate affecting 40 species, effect 4); (c) k = 2, 3, 4 planted clusters at three separation levels — s1 = 20 species, effect 8; s2 = 40 species, effect 4; s3 = 40 species, effect 8 — with affected species drawn from the 60 most prevalent and random signs (rationale and pilot in `docs/e0_development_notes.md` §1). Sample sizes 650 and 1,300 (matching patient-only and all-sample analyses); 50 replicates per scenario and size. Methods: AE-16 + diagonal GMM, PCA-16 + diagonal GMM, k-means on CLR, PAM–JSD, DMM. Outcomes per method: false-positive rate (k* > 1 under a or b), detection rate (k* = true k under c), ARI at the true k.
 
-**E1 — existence and reproducibility (H1, H1b, H2).** Leave-one-cohort-out. For held-out cohort j: fit pre-processing, representation and GMM on the other cohorts; transfer cluster labels to j; separately cluster j alone with the same k; compare by ARI and NMI (Hungarian matching only to pair clusters when comparing cluster mean profiles). Null distribution: the same procedure on 200 Gaussian datasets with the latent mean and covariance of the real data (SigClust principle). Confounding diagnostics: NMI and Cramér's V between cluster and cohort, and between cluster and disease (Cochran–Mantel–Haenszel test stratified by cohort). Run for CRC-all, CRC-patients and IBD-patients; unadjusted and MMUPHin-adjusted; for the autoencoder, the PCA comparator and every classical baseline.
+**E1 — existence and reproducibility (H1, H1b, H2).** Leave-one-cohort-out. For held-out cohort j: fit pre-processing, representation and GMM on the other cohorts; transfer cluster labels to j; separately cluster j alone with the same k; compare by ARI and NMI (Hungarian matching only to pair clusters when comparing cluster mean profiles). Replication is also measured by the *transfer prediction strength*: the prediction-strength statistic with the source-cohort model as the training clustering and the held-out cohort's own clustering as the test clustering. (Splitting a small held-out cohort in two was too unstable: on simulated data with real, well-separated clusters, within-cohort prediction strength reached 0.8 in only 10–20% of ~130-sample cohorts, versus a median transfer prediction strength of 0.83 unadjusted and 0.96 MMUPHin-adjusted.) Null distributions: for H1, prediction strength at k* on 100 Gaussian datasets with the latent mean and covariance (SigClust principle; 20 random splits each); for H2, the median LOCO ARI on 100 such datasets with the same cohort sizes. Confounding diagnostics: NMI and Cramér's V between cluster and cohort, and between cluster and disease (Cochran–Mantel–Haenszel test stratified by cohort). Run for CRC-all, CRC-patients and IBD-patients; unadjusted and MMUPHin-adjusted; for the autoencoder, the PCA comparator and every classical baseline.
 
 **E2 — diagnostic value (H3).** Leave-one-cohort-out over the 10 CRC cohorts (primary); repeated stratified 5-fold × 10 within each cohort (secondary). Cluster-by-disease interaction: MaAsLin2 with cohort as random effect (exploratory).
 
@@ -83,9 +85,9 @@ Each hypothesis has a decision rule fixed in §7. Supported and unsupported outc
 
 **H1b supported** if H1 is supported for the autoencoder and either (i) H1 is not supported for PCA-16 + GMM, or (ii) per-cohort LOCO ARI (E1) is higher for the autoencoder than for PCA (paired Wilcoxon over held-out cohorts, one-sided, α = 0.05).
 
-**H2 supported** if H1 is supported and, in both versions: (i) median LOCO ARI across held-out cohorts > 95th percentile of the null; (ii) prediction strength ≥ 0.8 in at least 70% of held-out cohorts; (iii) cluster–cohort NMI < 0.10. Superiority over classical methods: paired Wilcoxon on per-cohort ARI, one-sided, α = 0.05, Holm-corrected over the three baselines.
+**H2 supported** if H1 is supported and, in both versions: (i) median LOCO ARI across held-out cohorts > 95th percentile of the null; (ii) median transfer prediction strength across held-out cohorts ≥ 0.8; (iii) cluster–cohort NMI < 0.10. Superiority over classical methods: paired Wilcoxon on per-cohort ARI, one-sided, α = 0.05, Holm-corrected over the three baselines.
 
-**H3 supported** if, under LOCO with the L1-logistic learner, configuration C or D improves AUC over the better of A and B by a median ΔAUC ≥ 0.02 across the 10 cohorts with one-sided Wilcoxon p < 0.05, Holm-corrected over the two comparisons (C, D). Per-cohort ΔAUC with 95% paired-bootstrap CI (1,000 resamples) is reported. If H1 is not supported for CRC, C and D are still run with k fixed at the BIC-optimal k ≥ 2 and reported as exploratory.
+**H3 supported** if, under LOCO with the L1-logistic learner, configuration C or D improves AUC over A by a median ΔAUC ≥ 0.02 across the 10 cohorts with one-sided Wilcoxon p < 0.05, Holm-corrected over the two comparisons (C, D). Per-cohort ΔAUC with 95% paired-bootstrap CI (1,000 resamples) is reported. If H1 is not supported for CRC, C and D are still run with k fixed at the BIC-optimal k ≥ 2 and reported as exploratory.
 
 ## 8. Statistics
 
@@ -105,6 +107,7 @@ Before registration the authors have:
 - built the dataset (§3), computed descriptive statistics and PERMANOVA, and detected/removed near-duplicates;
 - run configuration A (CLR classifiers, LASSO and random forest) under both evaluation protocols. LOCO median AUC: LASSO 0.740, random forest 0.766 (global standardisation);
 - developed and tuned the pipeline **on simulated data only** (SparseDOSSA2 built-in HMP stool template): simulation design, prediction-strength initialisations, and the AE/GMM configuration (`docs/e0_development_notes.md`);
+- tested E1 and E2 end to end on simulated multi-cohort data (10 pseudo-cohorts with batch effects, 2 planted clusters, a disease label; `R/05_simulate_pipeline_test.R`, `scripts/test_pipeline_e1_e2.py`). This led to three revisions from version 1.0: H2(ii) uses transfer prediction strength instead of within-cohort prediction strength; configurations C and D use CLR features plus cluster information instead of the latent space; null sizes were set to 100 and seeds to 5 for computational feasibility. A positive control for H3 (disease signal present only in one cluster) gave a median ΔAUC(D − A) of +0.077 with improvement in 10/10 cohorts; a negative control (disease independent of clusters) gave ΔAUC(C − A) = 0.000;
 - performed a literature check (`docs/literature_check.md`).
 
 **No clustering, dimensionality reduction or autoencoder training has been run on the real study data.** The configuration-A results do not inform any decision rule except that A is the reference for H3.
