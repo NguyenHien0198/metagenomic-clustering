@@ -11,6 +11,7 @@ from sklearn.metrics import adjusted_rand_score, roc_auc_score
 
 from mgclust.data import ROOT
 from mgclust.diagnostic import loco_predict
+from mgclust.evaluate import mcc
 from mgclust.replication import existence, loco_null, loco_replication
 
 D = ROOT / "data" / "sim_pipeline"
@@ -34,5 +35,6 @@ t = time.time()
 preds = loco_predict(X, y, cohort, k=2, kind="ae", seed=0)
 for c, p in preds.items():
     aucs = [roc_auc_score(y[cohort == g], p[cohort == g]) for g in np.unique(cohort)]
-    print(f"E2 config {c}: median LOCO AUC = {np.median(aucs):.3f}")
+    mccs = [mcc(y[cohort == g], p[cohort == g]) for g in np.unique(cohort)]
+    print(f"E2 config {c}: median LOCO AUC = {np.median(aucs):.3f}, MCC = {np.median(mccs):.3f}")
 print(f"E2 time {time.time() - t:.0f}s")
