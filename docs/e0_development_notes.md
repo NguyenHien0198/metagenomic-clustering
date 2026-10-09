@@ -60,6 +60,8 @@ results, so the choice is made on a pre-specified grid with 10 replicates per sc
 - Registered E0 will fit the SparseDOSSA2 template to the CRC control samples (`fit_SparseDOSSA2`)
   instead of the HMP Stool template, use 50 replicates per scenario and 50 prediction-strength repeats.
 - The grid here uses 20 PS repeats, n_init = 5 and k ∈ {1,…,6} to keep run time to ~1–2 h on 14 cores.
+- DMM k criterion (decide before registration, see §6): keep Laplace and report the gate failure, or
+  re-test DMM with a lower pseudo-count depth (e.g. 10³) on simulations only.
 
 ## 5. Grid results (10 replicates per scenario, HMP Stool template, n = 600)
 
@@ -90,3 +92,29 @@ results, so the choice is made on a pre-specified grid with 10 replicates per sc
   threshold with zero false positives for all methods, so the conventional 0.8 is kept.
 - With 10 null replicates, an observed 0/10 false positives has a 95% upper bound of ~0.26; the
   registered E0 (50 replicates) is needed to support the ≤ 10% criterion.
+
+## 6. Classical baselines: PAM–JSD and DMM (09 Oct 2026)
+
+`R/04_e0_classical.R`, `results/tables/e0_classical_runs.csv`. Same 110 simulated datasets as §5
+(10 replicates × 11 scenarios, HMP Stool template, n = 600), genus level, prevalence ≥ 10%.
+
+| method (k criterion) | FPR null_plain | FPR null_gradient | detection (9 clustered scenarios) | mean ARI at true k |
+|---|---|---|---|---|
+| PAM–JSD (prediction strength ≥ 0.8) | 0.00 | **0.30** | 0.11 (k2_s1 0.7; all others ≤ 0.2) | 0.19 |
+| PAM–JSD (Calinski–Harabasz, secondary) | 1.00 | 1.00 | — (CH cannot return k = 1) | — |
+| DMM (Laplace, its standard criterion) | **1.00** | **1.00** | 0.12 | 0.70 |
+| DMM (Laplace k*, kept only if PS(k*) ≥ 0.8; post hoc) | 0.00 | 0.00 | 0.06 | — |
+
+- **DMM with the Laplace criterion always over-estimates k** (k* ∈ {3,…,6} on every null and every
+  clustered dataset). With pseudo-counts at depth 10⁴, the likelihood rewards extra components. Given the
+  true k, DMM separates clusters well (ARI 0.87–0.95 at s1/s3), so the problem is the choice of k,
+  not the partition.
+- **PAM–JSD finds clusters in 30% of continuous-gradient datasets** (k* = 2 or 3) with the PS rule,
+  and the CH criterion always returns k ≥ 2. This reproduces the critique that enterotype-style
+  clustering partitions continuous gradients (Koren 2013; Knights 2014).
+- Both classical methods fail the interpretability gate (FPR ≤ 10%) in this pilot; the AE/PCA + GMM and
+  k-means pipelines pass it (§5). This is reported as an E0 result, not a reason to drop the baselines:
+  their real-data results are reported with the gate failure stated.
+- The post-hoc PS-confirmed DMM rule removes the false positives but leaves almost no power (DMM PS
+  estimated from 5 splits only). It is not adopted as the registered rule; possible pre-registration
+  choices (keep Laplace and report the failure; or lower pseudo-count depth) are listed in §4.
