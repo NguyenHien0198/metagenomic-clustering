@@ -2,16 +2,16 @@
 
 Template: **Preregistration for Secondary Data Analysis** (van den Akker et al. 2021).
 Paste each block into the field with the matching heading. Field numbering differs between template versions, so match by heading.
-The full plan (`docs/analysis_plan.md`) and the source archive (`osf/metagenomic-clustering_prereg-v1.2.zip`) are attached to the registration.
+The full plan (`docs/analysis_plan.md`) and the source archive (`osf/metagenomic-clustering_prereg-v1.2.1.zip`) are attached to the registration.
 Where a field is answered "see attached plan §x", the attached plan is authoritative.
 
-Frozen plan: version 1.2, git tag `prereg-v1.2`, commit `2230a0017528aac11c542066ca8fb19a5c950654` (09 Oct 2026).
+Frozen plan: version 1.2.1, git tag `prereg-v1.2.1`, commit `d2151b1bf508a0b14aaf4b07247b366dc8928267` (13 Oct 2026).
 
 ---
 
 ## Title
 
-Do deep latent spaces reveal reproducible gut microbiome clusters? A pre-registered, simulation-calibrated multi-cohort test in colorectal cancer and inflammatory bowel disease
+Are deep-learning gut microbiome clusters reproducible and diagnostically useful? A pre-registered multi-cohort test
 
 ## Authors and affiliations
 
