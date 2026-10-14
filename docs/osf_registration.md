@@ -1,6 +1,7 @@
 # OSF registration — text for the form
 
-Template: **Preregistration for Secondary Data Analysis** (van den Akker et al. 2021).
+Template: drafted for **Preregistration for Secondary Data Analysis** (van den Akker et al. 2021).
+**Note (14 Oct 2026):** the registration was filled in with the standard **OSF Preregistration** template instead. Existing-data status and prior access are declared in its *Existing data* field. The version line of `analysis_plan.md` names the secondary-data template; this administrative difference does not affect any analysis and will be listed with the deviations. A field-by-field record of the submitted text will be added here after submission.
 Paste each block into the field with the matching heading. Field numbering differs between template versions, so match by heading.
 The full plan (`docs/analysis_plan.md`) and the source archive (`osf/metagenomic-clustering_prereg-v1.2.1.zip`) are attached to the registration.
 Where a field is answered "see attached plan §x", the attached plan is authoritative.
