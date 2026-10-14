@@ -9,7 +9,7 @@ dir.create(lib, recursive = TRUE, showWarnings = FALSE)
 
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager", lib = lib)
 
-cran_pkgs <- c("data.table", "R.utils", "vegan", "jsonlite", "sessioninfo")
+cran_pkgs <- c("data.table", "R.utils", "vegan", "jsonlite", "sessioninfo", "tmvtnorm", "future")
 bioc_pkgs <- c(
   "curatedMetagenomicData",  # du lieu chinh (MetaPhlAn 3)
   "mia",                     # tien ich TreeSummarizedExperiment

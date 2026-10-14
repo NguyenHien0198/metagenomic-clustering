@@ -7,23 +7,29 @@
 #             k* theo xap xi Laplace (tieu chi goc; k = 1 la lua chon hop le) vi prediction strength
 #             can ~200 lan fit DMM moi bo du lieu (khong kha thi); PS duoc tinh them tai k*.
 #
-# Chay: Rscript R/04_e0_classical.R [n_workers] [ps_repeats] [file_glob]
-# Dau ra: results/tables/e0_classical_runs.csv
+# Chay: Rscript R/04_e0_classical.R [n_workers] [ps_repeats] [file_glob] [sim_dir] [tag] [k_max]
+#   Ban thu (pilot): mac dinh -> data/sim, results/e0_classical/, results/tables/e0_classical_runs.csv
+#   Ban dang ky:     Rscript R/04_e0_classical.R 18 50 "*.csv.gz" data/sim_registered/n650 registered_n650 8
+#                    -> results/e0_registered/classical_<tag>/, results/tables/e0_classical_runs_<tag>.csv
 
 suppressMessages({library(data.table); library(parallel)})
 args <- commandArgs(trailingOnly = TRUE)
 N_WORKERS  <- if (length(args) >= 1) as.integer(args[1]) else 12
 PS_REPEATS <- if (length(args) >= 2) as.integer(args[2]) else 20
 GLOB       <- if (length(args) >= 3) args[3] else "*.csv.gz"
-KS <- 1:6
+SIM_DIR    <- if (length(args) >= 4) args[4] else "data/sim"
+TAG        <- if (length(args) >= 5) args[5] else ""
+K_MAX      <- if (length(args) >= 6) as.integer(args[6]) else 6L
+KS <- 1:K_MAX
 PS_THRESHOLD <- 0.8
 MIN_PREV <- 0.10
 DEPTH <- 1e4      # do sau pseudo-count cho DMM
 DMM_PS_REPEATS <- 5   # PS tai k* chi la chi so phu cho DMM; moi lan lap can 2 lan fit DMM (cham)
-CKPT <- "results/e0_classical"   # ket qua tung bo du lieu
+CKPT <- if (TAG == "") "results/e0_classical" else file.path("results/e0_registered", paste0("classical_", TAG))
+OUT  <- if (TAG == "") "results/tables/e0_classical_runs.csv" else sprintf("results/tables/e0_classical_runs_%s.csv", TAG)
 dir.create(CKPT, recursive = TRUE, showWarnings = FALSE)
 
-files <- Sys.glob(file.path("data/sim", GLOB))
+files <- Sys.glob(file.path(SIM_DIR, GLOB))
 files <- files[!grepl("_truth", files)]
 done <- sub("\\.csv$", "", list.files(CKPT, pattern = "\\.csv$"))
 todo <- files[!sub("\\.csv\\.gz$", "", basename(files)) %in% done]
@@ -89,7 +95,9 @@ worker <- function(path) {
   true_k <- if (startsWith(scenario, "clusters")) as.integer(sub(".*_k(\\d)_.*", "\\1", scenario)) else 1L
   set.seed(2026 + rep)
 
-  G <- t(rowsum(t(rel), sub("\\|s__.*$", "", colnames(rel))))
+  # chi: "k__...|g__X|s__X_y" (template HMP) hoac "X y" (template CRC) -> X
+  genus <- if (any(grepl("|s__", colnames(rel), fixed = TRUE))) sub("\\|s__.*$", "", colnames(rel)) else sub(" .*$", "", colnames(rel))
+  G <- t(rowsum(t(rel), genus))
   G <- G[, colMeans(G > 0) >= MIN_PREV, drop = FALSE]
   G <- G[rowSums(G) > 0, , drop = FALSE]; truth <- truth[seq_len(nrow(G))]
   P <- G / rowSums(G)
@@ -127,7 +135,7 @@ if (length(todo)) {
 }
 res <- rbindlist(lapply(list.files(CKPT, pattern = "\\.csv$", full.names = TRUE), fread), fill = TRUE)
 res <- res[paste0(scenario, "_rep", sprintf("%02d", rep)) %in% sub("\\.csv\\.gz$", "", basename(files))]
-fwrite(res, "results/tables/e0_classical_runs.csv")
+fwrite(res, OUT)
 res[, `:=`(det = k_star == true_k, fp = k_star > 1)]
 print(res[true_k == 1, .(fpr = mean(fp)), by = .(method, scenario)])
 print(res[true_k > 1, .(detection = mean(det), ari_true_k = mean(ari_at_true_k)), by = method])

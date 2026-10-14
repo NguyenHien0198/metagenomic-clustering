@@ -6,17 +6,23 @@
 #   clusters_k{2,3,4}_s{1,2,3}: k cum that (bien phan loai one-hot), muc tach biet s
 #
 # Ban phat trien dung template co san "Stool" (HMP) de KHONG cham vao du lieu that.
-# Ban dang ky (OSF): template duoc fit tren cac mau doi chung CRC bang fit_SparseDOSSA2().
+# Ban dang ky (OSF): template duoc fit tren cac mau doi chung CRC (R/07_fit_template.R).
 #
-# Chay: Rscript R/03_simulate_e0.R [n_rep] [n_sample] [template]
-# Dau ra: data/sim/<scenario>_rep<r>.csv.gz (hang = mau, cot = loai, do phong phu tuong doi)
-#         data/sim/<scenario>_rep<r>_truth.csv (nhan cum that / gia tri gradient)
+# Chay: Rscript R/03_simulate_e0.R [n_rep] [n_sample] [template] [out_dir] [rep_from]
+#   template = "Stool" (co san) hoac duong dan toi file .rds tu fit_SparseDOSSA2
+#   rep_from: so thu tu lan lap dau tien (de chia viec cho nhieu tien trinh); seed chi phu thuoc
+#             vao (lan lap, kich ban) nen ket qua khong doi khi chia viec.
+# Dau ra: <out_dir>/<scenario>_rep<r>.csv.gz (hang = mau, cot = loai, do phong phu tuong doi)
+#         <out_dir>/<scenario>_rep<r>_truth.csv (nhan cum that / gia tri gradient)
 
 suppressMessages({library(SparseDOSSA2); library(data.table)})
 args <- commandArgs(trailingOnly = TRUE)
-N_REP    <- if (length(args) >= 1) as.integer(args[1]) else 5
-N_SAMPLE <- if (length(args) >= 2) as.integer(args[2]) else 600
-TEMPLATE <- if (length(args) >= 3) args[3] else "Stool"
+N_REP     <- if (length(args) >= 1) as.integer(args[1]) else 5
+N_SAMPLE  <- if (length(args) >= 2) as.integer(args[2]) else 600
+TMPL_NAME <- if (length(args) >= 3) args[3] else "Stool"
+OUT_DIR   <- if (length(args) >= 4) args[4] else "data/sim"
+REP_FROM  <- if (length(args) >= 5) as.integer(args[5]) else 1L
+TEMPLATE  <- if (grepl("\\.rds$", TMPL_NAME)) readRDS(TMPL_NAME) else TMPL_NAME
 
 N_CANDIDATE <- 60   # loai bi tac dong duoc chon trong 60 loai pho bien nhat cua template
 # Muc tach biet = (so loai bi tac dong moi chieu metadata, kich thuoc hieu ung, dau +/- ngau nhien).
@@ -28,7 +34,7 @@ GRADIENT   <- c(n = 40, eff = 4)   # gradient lien tuc co cung do manh voi s2
 # (prevalence ~0.2) va khac biet giua cac cum gan nhu bang 0 (scripts/debug_spike.R). Enterotype that
 # do cac chi pho bien quyet dinh, nen tin hieu duoc cai vao cac loai pho bien.
 
-out_dir <- "data/sim"
+out_dir <- OUT_DIR
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 set.seed(1)
@@ -71,21 +77,22 @@ one_hot <- function(lab, k) {
   matrix(m, ncol = k - 1)
 }
 
-seed <- 2026
-for (r in seq_len(N_REP)) {
-  seed <- seed + 1
-  save(simulate(seed = seed), rep(1L, N_SAMPLE), "null_plain", r)
+N_SCEN <- 11L   # null_plain, null_gradient, 9 kich ban co cum
+for (r in REP_FROM:(REP_FROM + N_REP - 1L)) {
+  seed <- 2026L + (r - 1L) * N_SCEN          # kich ban thu j dung seed + j
+  save(simulate(seed = seed + 1L), rep(1L, N_SAMPLE), "null_plain", r)
 
-  g <- rnorm(N_SAMPLE)
-  seed <- seed + 1
-  save(simulate(matrix(g, ncol = 1), GRADIENT, seed), g, "null_gradient", r)
+  set.seed(seed + 100000L); g <- rnorm(N_SAMPLE)
+  save(simulate(matrix(g, ncol = 1), GRADIENT, seed + 2L), g, "null_gradient", r)
 
+  j <- 2L
   for (k in 2:4) for (s in names(SEPARATION)) {
     lab <- rep_len(seq_len(k), N_SAMPLE)
-    seed <- seed + 1
-    save(simulate(one_hot(lab, k), SEPARATION[[s]], seed), lab, sprintf("clusters_k%d_%s", k, s), r)
+    j <- j + 1L
+    save(simulate(one_hot(lab, k), SEPARATION[[s]], seed + j), lab, sprintf("clusters_k%d_%s", k, s), r)
   }
   cat("replicate", r, "done\n")
 }
-writeLines(c(capture.output(sessionInfo()), paste("template:", TEMPLATE), paste("Date:", Sys.time())),
-           "results/sessionInfo_03_sim.txt")
+writeLines(c(capture.output(sessionInfo()), paste("template:", TMPL_NAME), paste("n_sample:", N_SAMPLE),
+             paste("Date:", Sys.time())),
+           file.path(out_dir, sprintf("sessionInfo_03_sim_rep%02d.txt", REP_FROM)))
