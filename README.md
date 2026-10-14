@@ -2,6 +2,8 @@
 
 Mã nguồn của nghiên cứu.
 
+**Đăng ký trước (OSF):** https://osf.io/vr5bp (bản đăng ký, ngày 14/10/2026, đang embargo); project đi kèm: https://osf.io/ysqke. Kế hoạch phân tích đã đăng ký: `docs/analysis_plan.md` tại tag `prereg-v1.2.1`.
+
 ## Cấu trúc thư mục
 
 ```

@@ -2,7 +2,7 @@
 
 **Title.** Are deep-learning gut microbiome clusters reproducible and diagnostically useful? A pre-registered multi-cohort test.
 
-**Version.** 1.2.1 (13 Oct 2026; 1.2 with a shorter title, no change to the analysis. 1.2 = 1.1 plus threshold review, MCC as secondary outcome and the classical-baseline E0 pilot, see §10). **Frozen for registration on 13 Oct 2026** (git tag `prereg-v1.2.1`); registered on OSF (template: *Preregistration for Secondary Data Analysis*) before any clustering, dimensionality reduction or autoencoder training is run on real data. Any later change is a deviation (§11).
+**Version.** 1.2.1 (13 Oct 2026; 1.2 with a shorter title, no change to the analysis. 1.2 = 1.1 plus threshold review, MCC as secondary outcome and the classical-baseline E0 pilot, see §10). **Frozen for registration on 13 Oct 2026** (git tag `prereg-v1.2.1`); registered on OSF (template: *Preregistration for Secondary Data Analysis*) before any clustering, dimensionality reduction or autoencoder training is run on real data. Any later change is a deviation (§11). **Registered:** https://osf.io/vr5bp (14 Oct 2026, under embargo; OSF project: https://osf.io/ysqke).
 
 **Code.** `metagenomic-clustering/` (this repository). The registered version is the commit tagged `prereg-v1.2.1`; its hash and a source archive are attached to the OSF entry. Development history before registration: `docs/e0_development_notes.md`, `docs/literature_check.md`.
 
