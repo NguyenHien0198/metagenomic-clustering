@@ -1,0 +1,9 @@
+Filtering for all-zero features/samples...
+Data appears to be relative abundance table.
+Fitting EM algorithm...
+EM iteration 1
+EM iteration 2
+EM iteration 3
+EM iteration 4
+Fitting joint distribution of per-feature parameters...
+There were 50 or more warnings (use warnings() to see the first 50)

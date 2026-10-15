@@ -1,0 +1,11 @@
+Filtering for all-zero features/samples...
+Data appears to be relative abundance table.
+Fitting EM algorithm...
+EM iteration 1
+EM iteration 2
+EM iteration 3
+EM iteration 4
+Warning: Caught FutureInterruptError. Canceling all iterations ...
+Error: Future ('future_vapply-6') of class MultisessionFuture interrupted (pid 16444) [future 'future_vapply-6' (b5b89038c1482b8955e916157a4fb0b6-118); on b5b89038c1482b8955e916157a4fb0b6@2023-12-ELITE-0<17780> at 2026-10-15 01:49:43.507974]
+In addition: There were 50 or more warnings (use warnings() to see the first 50)
+Execution halted

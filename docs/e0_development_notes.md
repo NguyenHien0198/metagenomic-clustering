@@ -118,3 +118,45 @@ results, so the choice is made on a pre-specified grid with 10 replicates per sc
 - The post-hoc PS-confirmed DMM rule removes the false positives but leaves almost no power (DMM PS
   estimated from 5 splits only). It is not adopted as the registered rule; possible pre-registration
   choices (keep Laplace and report the failure; or lower pseudo-count depth) are listed in §4.
+
+## 7. Registered E0 — AE-16, PCA-16, k-means (15–16 Oct 2026)
+
+Registered settings (analysis plan v1.2.1 §6): SparseDOSSA2 template fitted to the 654 CRC controls
+(217 species, λ = 0.1; EM converged in 4 iterations, 6.4 h; `R/07_fit_template.R`), 50 replicates ×
+11 scenarios × n ∈ {650, 1 300}, k ∈ {1,…,8}, 50 PS repeats, n_init 10, one AE seed per dataset.
+`results/tables/e0_calibration_{runs,summary}_registered_n{650,1300}.csv`.
+
+Run log: the first template fit (started 14 Oct 12:56) was killed in EM iteration 4 by a Windows
+Update restart (15 Oct 01:51; `logs/07_fit_template_run1_interrupted.err`). It was restarted unchanged
+(same script, seed 2026) on 15 Oct 11:45. No other interruption.
+
+Simulated data match the real controls in sparsity (zero fraction 0.624–0.628 vs 0.626; median
+species per sample 79–81 vs 84; replicate 1 of each scenario, n = 650).
+
+| method | n | FPR null_plain | FPR null_gradient | detection (9 clustered) | detection (k = 2) | mean ARI at true k | gate (FPR ≤ 0.10, both sizes) |
+|---|---|---|---|---|---|---|---|
+| AE-16 + diag GMM | 650 | 0.08 | **0.20** | 0.03 | 0.10 | 0.04 | **fail** |
+| | 1 300 | **0.56** | **0.18** | 0.06 | 0.17 | 0.04 | |
+| PCA-16 + diag GMM | 650 | 0.00 | 0.00 | 0.10 | 0.31 | 0.31 | **pass** |
+| | 1 300 | 0.00 | 0.00 | 0.08 | 0.23 | 0.24 | |
+| k-means on CLR | 650 | **0.98** | **0.76** | 0.26 | 0.77 | 0.00 | **fail** |
+| | 1 300 | **1.00** | **0.98** | 0.34 | 0.98 | 0.00 | |
+
+- **The autoencoder fails the interpretability gate** and, with the CRC template, hardly recovers
+  planted clusters (ARI at true k 0.01–0.15 even at k2_s3, where PCA-16 reaches 0.93/0.78). This is
+  much worse than in the development grid on the HMP template (§5: detection 0.36, ARI 0.53).
+- Diagnostic (k2_s3, n = 650, replicates 1–3; not part of the registered analysis): the AE trains
+  normally (68–138 epochs, no dead latent units) but its validation MSE (0.65–0.68, standardised CLR)
+  is higher than the reconstruction error of a 16-component PCA (≈ 0.58; 42% of variance explained).
+  The cluster signal is present but diluted in the latent space (max per-dimension R² with the true
+  label 0.24–0.32 vs 0.73–0.78 for PCA), so a diagonal GMM does not separate it. No implementation
+  error was found; the input standardisation follows the registered description.
+- **k-means on CLR almost always returns k = 2** (FPR 0.76–1.00): k-means splits are stable under
+  prediction strength even without structure, so PS ≥ 0.8 does not protect k-means.
+- **PCA-16 + diagonal GMM is the only pipeline that passes the gate**; its power is low (k = 2 found
+  in 23–31% of replicates; k ≥ 3 almost never).
+- Consequence under the registered rules (§7 of the plan): H1, H1b and H2 conclusions for the
+  autoencoder are **not interpretable**; E1/E2 are still run and reported in full as registered, with
+  the gate failure stated next to every AE result. PCA-16 results are interpretable. Any AE variant
+  tried from now on (e.g. other architecture or training) is a deviation and exploratory only.
+- PAM–JSD and DMM (registered run) are in progress.
