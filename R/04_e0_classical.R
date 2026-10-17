@@ -7,7 +7,7 @@
 #             k* theo xap xi Laplace (tieu chi goc; k = 1 la lua chon hop le) vi prediction strength
 #             can ~200 lan fit DMM moi bo du lieu (khong kha thi); PS duoc tinh them tai k*.
 #
-# Chay: Rscript R/04_e0_classical.R [n_workers] [ps_repeats] [file_glob] [sim_dir] [tag] [k_max]
+# Chay: Rscript R/04_e0_classical.R [n_workers] [ps_repeats] [file_glob] [sim_dir] [tag] [k_max] [dmm_ps_repeats]
 #   Ban thu (pilot): mac dinh -> data/sim, results/e0_classical/, results/tables/e0_classical_runs.csv
 #   Ban dang ky:     Rscript R/04_e0_classical.R 18 50 "*.csv.gz" data/sim_registered/n650 registered_n650 8
 #                    -> results/e0_registered/classical_<tag>/, results/tables/e0_classical_runs_<tag>.csv
@@ -24,7 +24,8 @@ KS <- 1:K_MAX
 PS_THRESHOLD <- 0.8
 MIN_PREV <- 0.10
 DEPTH <- 1e4      # do sau pseudo-count cho DMM
-DMM_PS_REPEATS <- 5   # PS tai k* chi la chi so phu cho DMM; moi lan lap can 2 lan fit DMM (cham)
+DMM_PS_REPEATS <- if (length(args) >= 7) as.integer(args[7]) else 5   # PS tai k* chi la chi so phu cho DMM
+# (khong thuoc ket qua dang ky); moi lan lap can 2 lan fit DMM (cham). 0 = bo qua (ban dang ky n = 1.300).
 CKPT <- if (TAG == "") "results/e0_classical" else file.path("results/e0_registered", paste0("classical_", TAG))
 OUT  <- if (TAG == "") "results/tables/e0_classical_runs.csv" else sprintf("results/tables/e0_classical_runs_%s.csv", TAG)
 dir.create(CKPT, recursive = TRUE, showWarnings = FALSE)
@@ -118,7 +119,7 @@ worker <- function(path) {
   dmm_row <- data.table(scenario, rep, method = "dmm", true_k, k_star = k_lap,
                         k_alt = NA_integer_,
                         ari_at_true_k = if (true_k > 1) ari(truth, apply(mixture(fits[[true_k]]), 1, which.max)) else NA_real_,
-                        ps_at_kstar = ps_dmm(C, k_lap, DMM_PS_REPEATS))
+                        ps_at_kstar = if (DMM_PS_REPEATS > 0) ps_dmm(C, k_lap, DMM_PS_REPEATS) else NA_real_)
   out <- rbind(pam_row, dmm_row, fill = TRUE)
   fwrite(out, file.path(CKPT, paste0(name, ".csv")))      # checkpoint: chay lai se bo qua bo da xong
   out

@@ -36,7 +36,8 @@ done
 
 for N in 650 1300; do
   log "classical methods n=$N"
-  "$RSCRIPT" R/04_e0_classical.R $JOBS 50 "*.csv.gz" data/sim_registered/n$N registered_n$N 8 \
+  DMM_PS=5; [ $N = 1300 ] && DMM_PS=0     # n = 1.300: bo PS phu cua DMM (khong thuoc ket qua dang ky) de rut ngan
+  "$RSCRIPT" R/04_e0_classical.R $JOBS 50 "*.csv.gz" data/sim_registered/n$N registered_n$N 8 $DMM_PS \
       > logs/e0_classical_n$N.log 2>&1 || log "classical n=$N FAILED"
 done
 log "E0 registered: done"
