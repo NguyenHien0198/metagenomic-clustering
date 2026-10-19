@@ -160,3 +160,39 @@ species per sample 79–81 vs 84; replicate 1 of each scenario, n = 650).
   the gate failure stated next to every AE result. PCA-16 results are interpretable. Any AE variant
   tried from now on (e.g. other architecture or training) is a deviation and exploratory only.
 - PAM–JSD and DMM (registered run) are in progress.
+
+## 8. Registered E0 — PAM–JSD and DMM; gate summary (19 Oct 2026)
+
+`R/04_e0_classical.R`, `results/tables/e0_classical_runs_registered_n{650,1300}.csv`; genus level,
+50 PS repeats (PAM), k ≤ 8, DMM k by Laplace (as registered).
+
+Run log: the n = 650 run was interrupted once when the computer was shut down (16 Oct ~22:00;
+384/550 datasets checkpointed) and resumed unchanged. At n = 1 300 the auxiliary DMM statistic
+"PS at k*" (5 splits; not a registered outcome) was dropped after the first 20 datasets because it
+made the run take ~7 days (`30af97d`); registered outcomes are unaffected.
+
+| method | n | FPR null_plain | FPR null_gradient | detection (9 clustered) | detection (k = 2) | mean ARI at true k |
+|---|---|---|---|---|---|---|
+| PAM–JSD (PS ≥ 0.8) | 650 | 0.00 | 0.08 | 0.04 | 0.11 | 0.33 |
+| | 1 300 | 0.02 | **0.16** | 0.06 | 0.15 | 0.33 |
+| DMM (Laplace) | 650 | **1.00** | **1.00** | 0.17 | 0.00 | 0.81 |
+| | 1 300 | **1.00** | **1.00** | 0.03 | 0.00 | 0.82 |
+
+DMM's Laplace criterion picks k* = 6–8 on every dataset, including the nulls; given the true k its
+partitions are accurate (ARI ≈ 0.82). PAM–JSD splits the continuous gradient in 16% of datasets at
+n = 1 300 and almost never recovers planted clusters.
+
+**Interpretability gate (FPR ≤ 0.10 at both sizes), all registered methods:**
+
+| method | gate |
+|---|---|
+| AE-16 + diagonal GMM (proposed) | fail (null_gradient 0.20 / 0.18; null_plain 0.56 at n = 1 300) |
+| PCA-16 + diagonal GMM (matched comparator) | **pass** (0.00 everywhere) |
+| k-means on CLR | fail (0.76–1.00) |
+| PAM–JSD | fail (null_gradient 0.16 at n = 1 300) |
+| DMM | fail (1.00) |
+
+Only PCA-16 + GMM yields interpretable H1/H2 conclusions; its power is low (k = 2 detected in
+23–31% of replicates, k ≥ 3 almost never), so a negative PCA result rules out only strongly
+separated structure with few clusters. All methods are still run in E1/E2 as registered, with the
+gate result stated next to each.
