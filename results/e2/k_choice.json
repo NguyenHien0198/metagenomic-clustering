@@ -1,0 +1,22 @@
+{
+ "h1_supported": false,
+ "k_per_seed": {
+  "2026": 8,
+  "2027": 8,
+  "2028": 8,
+  "2029": 8,
+  "2030": 8
+ },
+ "per_seed_h1": {
+  "unadjusted_2026": true,
+  "unadjusted_2027": false,
+  "unadjusted_2028": false,
+  "unadjusted_2029": false,
+  "unadjusted_2030": false,
+  "mmuphin_2026": false,
+  "mmuphin_2027": false,
+  "mmuphin_2028": false,
+  "mmuphin_2029": true,
+  "mmuphin_2030": false
+ }
+}
