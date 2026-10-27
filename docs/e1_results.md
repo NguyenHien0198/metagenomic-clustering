@@ -65,3 +65,49 @@ How to read the table:
 - LOCO ARI, transfer PS and NMI are taken as medians over seeds. The registration says "decisions use the median over seeds" and does not say at which level; the conclusions do not change at any level, because every seed fails H2(i) and H2(ii).
 - For H1b(ii) and the comparisons with classical methods, the AE per-cohort ARI is the median over the 5 seeds.
 - H1b(ii) is required in both versions, consistent with the other rules.
+
+## 6. Gap statistic (secondary k criterion)
+
+Computed with `scripts/09_gap_statistic.py`; outputs are `results/tables/e1_gap_statistic.csv` and `e1_gap_curves.csv`. The method is Tibshirani et al. (2001): the reference is a uniform distribution over the box aligned with the principal components, with B = 50, and k is chosen by the 1-SE rule over k = 1..8.
+
+| Dataset, version | AE-16 (5 seeds) | PCA-16 | k-means on CLR |
+|---|---|---|---|
+| CRC-all, unadjusted | 1/4/1/1/1 | 1 | 8 |
+| CRC-all, MMUPHin | 1/2/2/4/2 | 1 | 8 |
+| CRC-patients, unadjusted | 2/2/3/2/2 | 1 | 2 |
+| CRC-patients, MMUPHin | 2/3/2/2/1 | 1 | 2 |
+| IBD-patients, unadjusted | 1/2/2/3/2 | 2 | 6 |
+| IBD-patients, MMUPHin | 2/2/2/1/2 | 1 | 4 |
+
+The gap curves are almost flat over k. For example, AE seed 2026 on CRC-all unadjusted ranges from 1.27 to 1.32, and the reference SD is about 0.01, so the 1-SE rule picks up small fluctuations. As a result, k_gap varies across seeds and between neighbouring k without any pattern.
+
+For k-means on CLR, the gap rises monotonically with k. This is the usual behaviour on a continuous, high-dimensional distribution, not evidence of 4–8 clusters.
+
+PCA-16 gives k_gap = 1 in 5 of 6 combinations, consistent with its prediction-strength result.
+
+The gap statistic therefore does not change any conclusion in §1.
+
+## 7. Visualisation and embedding quality (descriptive)
+
+Computed with `scripts/10_visualise.py`. Outputs:
+- figures `results/figures/e1_umap_{ae,pca}_<dataset>_<version>.{png,pdf}` and `e1_embedding_quality.{png,pdf}`;
+- table `results/tables/e1_embedding_quality.csv`.
+
+**UMAP maps.** UMAP of the AE latent space (seed 2026) shows one continuous cloud. The two GMM clusters are two halves of that cloud with a broad zone of low posterior between them, and CRC and control samples are intermixed throughout.
+
+By cohort, most cohorts spread across the whole map. The exceptions are small cohorts that occupy their own edge of the map, such as GuptaA_2019 (India) and HanniganGD_2017. YachidaS_2019 (Japan, n = 509) takes up most of one side.
+
+**Neighbourhood preservation.** Reference: the standardised CLR space; unadjusted data; k = 10.
+
+| Embedding | Trustworthiness | Continuity | kNN preservation |
+|---|---|---|---|
+| AE-16 | 0.94–0.95 | 0.94–0.96 | 0.29–0.33 |
+| PCA-16 | 0.96 | 0.97–0.98 | 0.34–0.40 |
+| PCoA (Aitchison, 2-D) | 0.75–0.76 | 0.85–0.86 | 0.06–0.10 |
+| t-SNE on CLR (2-D) | 0.85–0.88 | 0.85–0.88 | 0.25–0.29 |
+| UMAP on CLR (2-D) | 0.83 | 0.87–0.89 | 0.17–0.23 |
+| UMAP of AE latent (2-D) | 0.86–0.87 | 0.83–0.84 | 0.17–0.21 |
+
+PCA-16 preserves CLR neighbourhoods slightly better than AE-16 on all three metrics and in all three datasets. This agrees with the E0 finding that the AE reconstructs less well than PCA.
+
+With the AE latent space as the reference, PCA-16 still reproduces about half of its 10 nearest neighbours (kNN preservation 0.45–0.52). The two 16-dimensional spaces therefore carry largely the same neighbourhood structure.
