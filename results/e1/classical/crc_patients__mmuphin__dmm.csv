@@ -1,0 +1,2 @@
+dataset,version,method,n,n_genera,k_star,k_tested,loco_median_ari,loco_median_ps_transfer,nmi_cluster_cohort,cluster_sizes,minutes,k_ch,laplace_k1,laplace_k2,laplace_k3,laplace_k4,laplace_k5,laplace_k6,laplace_k7,laplace_k8
+crc_patients,mmuphin,dmm,660,109,6,6,0.278243322302019,0.178571428571429,0.142922087124175,159;154;133;116;60;38,176.3,,203123.492670253,200624.118556469,199723.767398669,199074.754473709,198934.593087201,198878.164143486,199045.703649625,199095.011612028

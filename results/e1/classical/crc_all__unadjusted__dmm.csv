@@ -1,0 +1,2 @@
+dataset,version,method,n,n_genera,k_star,k_tested,loco_median_ari,loco_median_ps_transfer,nmi_cluster_cohort,cluster_sizes,minutes,k_ch,laplace_k1,laplace_k2,laplace_k3,laplace_k4,laplace_k5,laplace_k6,laplace_k7,laplace_k8
+crc_all,unadjusted,dmm,1314,107,8,8,0.238688198372563,0.166666666666667,0.240651024233868,245;240;214;182;172;116;85;60,345,,381678.541502962,376364.647067794,374496.997849289,372723.951374652,371747.60374354,371182.563852176,370824.119592041,370402.4503359

@@ -1,0 +1,11 @@
+kind,held_out,n,k,ari,nmi,ps_transfer,dataset,version,method
+pam_jsd,FengQ_2015,46,2,0.299730786813633,0.316386995762976,0.505494505494506,crc_patients,unadjusted,pam_jsd
+pam_jsd,GuptaA_2019,29,2,0.318294641553512,0.240543672416354,0.611111111111111,crc_patients,unadjusted,pam_jsd
+pam_jsd,HanniganGD_2017,27,2,0,0,1,crc_patients,unadjusted,pam_jsd
+pam_jsd,ThomasAM_2018a,29,2,0.235348791703356,0.198198804533884,0.454545454545455,crc_patients,unadjusted,pam_jsd
+pam_jsd,ThomasAM_2018b,32,2,0.436932391523713,0.328923669861919,0.466666666666667,crc_patients,unadjusted,pam_jsd
+pam_jsd,VogtmannE_2016,52,2,0.757355083017769,0.675647711215389,0.615384615384615,crc_patients,unadjusted,pam_jsd
+pam_jsd,WirbelJ_2018,60,2,0.186365245008482,0.25459192135941,0.557312252964427,crc_patients,unadjusted,pam_jsd
+pam_jsd,YachidaS_2019,258,2,0.776865138186571,0.65903399088888,0.882716049382716,crc_patients,unadjusted,pam_jsd
+pam_jsd,YuJ_2015,74,2,0.427116046443208,0.423446996421398,0.48,crc_patients,unadjusted,pam_jsd
+pam_jsd,ZellerG_2014,53,2,-0.0181622987053994,0.0239112335920105,0.668965517241379,crc_patients,unadjusted,pam_jsd

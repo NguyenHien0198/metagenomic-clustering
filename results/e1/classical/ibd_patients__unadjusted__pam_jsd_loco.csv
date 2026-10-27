@@ -1,0 +1,6 @@
+kind,held_out,n,k,ari,nmi,ps_transfer,dataset,version,method
+pam_jsd,HallAB_2017,20,2,0.0442233278054174,0.251660970516967,0.466666666666667,ibd_patients,unadjusted,pam_jsd
+pam_jsd,HMP_2019_ibdmdb,55,2,0.258281453468667,0.141421278619868,0.571428571428571,ibd_patients,unadjusted,pam_jsd
+pam_jsd,LiJ_2014,129,2,0.172005087442314,0.0867830880839809,0.504761904761905,ibd_patients,unadjusted,pam_jsd
+pam_jsd,NielsenHB_2014,81,2,0.218795713556727,0.102696204390318,0.472527472527473,ibd_patients,unadjusted,pam_jsd
+pam_jsd,VilaAV_2018,355,2,-0.00675251714629208,0.0351498268619665,0.706308919506889,ibd_patients,unadjusted,pam_jsd

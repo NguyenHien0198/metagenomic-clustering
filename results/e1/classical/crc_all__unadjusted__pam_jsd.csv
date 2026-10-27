@@ -1,0 +1,2 @@
+dataset,version,method,n,n_genera,k_star,k_tested,loco_median_ari,loco_median_ps_transfer,nmi_cluster_cohort,cluster_sizes,minutes,k_ch,ps_k1,ps_k2,ps_k3,ps_k4,ps_k5,ps_k6,ps_k7,ps_k8
+crc_all,unadjusted,pam_jsd,1314,107,1,2,0.130510835694955,0.677043961254488,0.0520268940037251,1057;257,3,2,1,0.777902986286436,0.634208714216269,0.464100494042405,0.386101737522533,0.319048761527471,0.281218229397081,0.276805639382209

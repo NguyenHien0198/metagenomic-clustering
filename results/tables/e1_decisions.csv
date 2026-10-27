@@ -1,0 +1,7 @@
+dataset,version,ae_h1_seeds,ae_h1,ae_k_star,pca_h1,pca_k_star,h2_ari,h2_ps,h2_nmi,ae_median_loco_ari,ae_median_null_q95,ae_median_ps_transfer,ae_median_nmi_cohort,ae_beats_pca_p,ae_beats_classical_all,cka_mean,H1,H1b,H2,ae_gate
+crc_all,unadjusted,1,False,2/1/2/1/2,False,1,False,False,True,0.2976096667698955,0.5602571621738178,0.5561099495618721,0.041707806936966844,0.0068359375,False,0.8840096771717072,False,False,False,fail
+crc_all,mmuphin,1,False,1/1/1/2/2,False,1,False,False,True,0.23056962305894407,0.6251561890715437,0.5582058594762769,0.0299012430487543,0.001953125,False,0.884475028514862,False,False,False,fail
+crc_patients,unadjusted,1,False,1/1/1/1/2,False,1,False,False,True,0.3157149477221204,0.49137517221138044,0.6152751423149905,0.05472629013348965,0.001953125,False,0.8830531179904938,False,False,False,fail
+crc_patients,mmuphin,0,False,1/1/1/1/2,False,1,False,False,True,0.3728998590442181,0.5581742695788039,0.574401913875598,0.04730056414008848,0.0185546875,False,0.8830755233764649,False,False,False,fail
+ibd_patients,unadjusted,0,False,1/1/1/1/1,False,1,False,False,True,0.4801088858729519,0.68051293438819,0.6039488966318235,0.047560864123789515,0.0625,False,0.877442455291748,False,False,False,fail
+ibd_patients,mmuphin,0,False,1/2/1/1/1,False,1,False,False,True,0.6065974017493067,0.7654970555529209,0.7390041493775934,0.031665689443280215,0.03125,False,0.8731522262096405,False,False,False,fail
