@@ -106,7 +106,15 @@ Seeds are fixed per unit, so the results do not depend on either interruption.
 
 **D2. Wording of the Hypotheses field.** "We do not predict a direction" means that no prediction is made about *whether* each hypothesis will be supported. The hypotheses are directional and are tested one-sided, as stated under *Inference criteria*.
 
-## E. Not yet run (to be reported when done)
+## E. Exploratory analyses
 
-- MaAsLin2 cluster × disease interaction with cohort as a random effect (E2, exploratory).
-- The exploratory analyses of plan §9.
+**E1. Exploratory analyses (plan §9 and the E2 MaAsLin2 interaction), chosen after E0–E2 results were seen.**
+- MaAsLin2 cluster × disease interaction: LM with random intercept for cohort, interaction given as a product covariate (MaAsLin2 1.x has no formula interface); `docs/e2_results.md` §4.
+- Of §9, five analyses were run (`docs/exploratory_results.md`):
+  - full-covariance GMM;
+  - latent size 8;
+  - CRC without GuptaA_2019 and HanniganGD_2017;
+  - per-cohort standardisation of CLR features instead of MMUPHin, with LOCO for the one variant that met the H1 rule by seed majority (0 of 5 seeds met H2);
+  - ANCOM-BC2 on the AE k = 2 split, compared with enterotype drivers and PAM–JSD.
+- Not run: other prevalence thresholds, half-minimum zero replacement, NielsenHB_2014. The random forest was already run as the E2 secondary learner.
+- All are exploratory and enter no decision.
