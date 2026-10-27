@@ -20,6 +20,7 @@ from scipy.stats import wilcoxon
 from statsmodels.stats.multitest import multipletests
 
 from mgclust.data import ROOT
+from mgclust.replication import cmh_cluster_disease, cramers_v
 
 UNITS, CLASSICAL = ROOT / "results" / "e1" / "units", ROOT / "results" / "e1" / "classical"
 TABLES = ROOT / "results" / "tables"
@@ -69,12 +70,20 @@ def main():
                              "cluster_sizes": ";".join(map(str, r["cluster_sizes"])),
                              "cmh_min_p": min(c["cmh_p"] for c in r["cmh_cluster_disease"])
                              if r["cmh_cluster_disease"] else None})
+        meta = pd.read_csv(ROOT / "data" / "e1" / f"{d}_metadata.csv")
         for m in ("pam_jsd", "dmm"):
             c = pd.read_csv(CLASSICAL / f"{d}__{v}__{m}.csv").iloc[0]
+            lab = pd.read_csv(CLASSICAL / f"{d}__{v}__{m}_labels.csv").set_index("sample_id").loc[
+                meta.sample_id, "cluster"].to_numpy()
+            cmh = cmh_cluster_disease(lab, meta.label.to_numpy(), meta.study_name.to_numpy()) \
+                if meta.label.nunique() > 1 else None
             rows.append({"dataset": d, "version": v, "method": m, "seed": None, "gate": GATE[m],
                          "k_star": int(c.k_star), "k_tested": int(c.k_tested), "loco_median_ari": c.loco_median_ari,
                          "loco_median_ps_transfer": c.loco_median_ps_transfer,
-                         "nmi_cluster_cohort": c.nmi_cluster_cohort, "cluster_sizes": c.cluster_sizes})
+                         "nmi_cluster_cohort": c.nmi_cluster_cohort,
+                         "cramers_v_cluster_cohort": cramers_v(meta.study_name.to_numpy(), lab),
+                         "cluster_sizes": c.cluster_sizes,
+                         "cmh_min_p": min(r["cmh_p"] for r in cmh) if cmh else None})
     U = pd.DataFrame(rows)
     U.to_csv(TABLES / "e1_units.csv", index=False)
 

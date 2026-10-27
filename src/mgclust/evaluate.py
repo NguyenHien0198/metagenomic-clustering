@@ -23,6 +23,8 @@ def metrics(y, p):
         "auc": roc_auc_score(y, p),
         "auprc": average_precision_score(y, p),
         "mcc": mcc(y, p),
+        "sensitivity": float(((p >= THRESHOLD) & (y == 1)).sum() / max((y == 1).sum(), 1)),
+        "specificity": float(((p < THRESHOLD) & (y == 0)).sum() / max((y == 0).sum(), 1)),
         "sens_at_spec90": sens_at_spec(y, p),
         "brier": brier_score_loss(y, p),
     }
