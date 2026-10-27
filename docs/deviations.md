@@ -3,6 +3,7 @@
 - **Registration:** https://osf.io/vr5bp (plan v1.2.1, git tag `prereg-v1.2.1`, commit `d2151b1`).
 - **This record:** 27 Oct 2026, written after E0, E1 and E2 were completed and before the paper was drafted.
 - **Use:** it is the source text for the time-stamped OSF update and the paper's supplement (plan §11).
+- **Posted:** as an update to the OSF registration on 27 Oct 2026; the OSF update is authoritative where it differs from this file.
 
 The entries fall into three classes:
 - **Deviation:** something the plan specifies that was done differently or not done.
