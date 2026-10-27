@@ -17,3 +17,9 @@ data/sim_registered/
 results/e0_registered/
 data/e1/
 results/e1/units/
+data/maaslin2/
+results/maaslin2/*/features/
+results/maaslin2/*/fits/
+results/e1/gap/
+results/e2/loco/
+results/e2/within/

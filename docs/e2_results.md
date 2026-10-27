@@ -53,3 +53,42 @@ These choices were not fixed by the plan; they were decided before running and d
 - The per-cohort ΔAUC used in the Wilcoxon test is the median over the 5 AE seeds of the per-seed ΔAUC.
 - The bootstrap CIs and the AUC/MCC values in the tables use seed-averaged predictions. For that reason a point ΔAUC and its CI come from slightly different estimators.
 - Within-cohort: the per-fold AUC is the median over seeds, and the Nadeau–Bengio test is applied to the 50 fold differences.
+
+## 4. Cluster × disease interaction (MaAsLin2, exploratory)
+
+Computed with `scripts/11_maaslin2_input.py` and `R/09_maaslin2_interaction.R` (MaAsLin2 1.26.0). Outputs:
+- `results/maaslin2/`
+- `results/tables/maaslin2_all_results.csv`
+- `results/tables/maaslin2_interaction_summary.csv`
+
+**Model.** For each species in CRC-all: CLR ~ cluster + disease + cluster × disease + (1 | cohort), a linear mixed model.
+- *Cluster:* the AE-16 + GMM partition at k = 2 (seed 2026), coded so that 1 is the CRC-enriched half.
+- *Disease:* CRC versus control.
+- *Features:* 223 species with prevalence ≥ 10%. CLR is computed as in E1 and E2.
+- *Multiple testing:* BH q < 0.25, the MaAsLin2 default.
+- *Interaction term:* MaAsLin2 1.x has no formula interface, so the interaction enters as a product covariate.
+- *Choices made at implementation:* the plan says only "MaAsLin2 with cohort as random effect", so the choice of partition, the coding and q < 0.25 were made when the analysis was written.
+
+**Results.**
+
+| Term | Species with q < 0.25, unadjusted | Species with q < 0.25, MMUPHin |
+|---|---|---|
+| Cluster | 186 | 183 |
+| Disease | 73 | 93 |
+| Cluster × disease | 54 | 59 |
+
+- **Interaction across versions:** 29 species reach q < 0.25 in both versions, and 28 of these 29 have the same sign.
+- **Disease main effect (sanity check):** it recovers the known CRC markers at q < 0.001. These are *Parvimonas micra*, *Gemella morbillorum*, *Fusobacterium nucleatum*, *Peptostreptococcus stomatis*, *Dialister pneumosintes* and *Solobacterium moorei*, all enriched in CRC.
+
+**Interpretation.** The interaction coefficients mostly oppose the cluster main effect:
+- Spearman ρ between the cluster and interaction coefficients across all species is −0.45 unadjusted and −0.42 MMUPHin.
+- Among the species with interaction q < 0.25, 39 of 54 (unadjusted) and 46 of 59 (MMUPHin) have the opposite sign to the cluster effect.
+- Example: *Blautia producta* has cluster +2.6 and interaction −1.1; *Odoribacter splanchnicus* has cluster −3.3 and interaction +1.5.
+
+This pattern is what we expect when a continuous distribution is cut along its main axis of variation:
+- In the half where a species is high, its range is truncated.
+- Any disease shift along that axis is partly absorbed by the cut.
+
+The partition was also derived from the same CLR profiles that are tested, so the cluster and interaction q-values are not valid in the usual sense (double use of the data).
+
+**Conclusion.** These interactions do not show disease biology specific to a cluster. They are consistent with E1 (no distinct clusters) and with E2 configuration D (stratifying by cluster does not help).

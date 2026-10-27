@@ -1,0 +1,42 @@
+2026-10-27 22:26:21.102691 INFO::Writing function arguments to log file
+2026-10-27 22:26:21.105179 DEBUG::Function arguments
+2026-10-27 22:26:21.106729 DEBUG::Output folder: results/maaslin2/mmuphin
+2026-10-27 22:26:21.107981 DEBUG::Min Abundance: -Inf
+2026-10-27 22:26:21.10923 DEBUG::Min Prevalence: 0.000000
+2026-10-27 22:26:21.110574 DEBUG::Normalization: NONE
+2026-10-27 22:26:21.111729 DEBUG::Transform: NONE
+2026-10-27 22:26:21.112907 DEBUG::Analysis method: LM
+2026-10-27 22:26:21.114094 DEBUG::Max significance: 0.250000
+2026-10-27 22:26:21.115436 DEBUG::Random effects: cohort
+2026-10-27 22:26:21.11696 DEBUG::Fixed effects: cluster,disease,cluster_x_disease
+2026-10-27 22:26:21.118023 DEBUG::Correction method: BH
+2026-10-27 22:26:21.119647 DEBUG::Standardize: FALSE
+2026-10-27 22:26:21.120706 DEBUG::Cores: 4
+2026-10-27 22:26:21.121594 INFO::Verifying options selected are valid
+2026-10-27 22:26:21.122813 INFO::Determining format of input files
+2026-10-27 22:26:21.124156 INFO::Input format is data samples as rows and metadata samples as rows
+2026-10-27 22:26:21.126963 DEBUG::A total of 1314 samples were found in both the data and metadata
+2026-10-27 22:26:21.127733 DEBUG::Reordering data/metadata to use same sample ordering
+2026-10-27 22:26:21.130379 INFO::Formula for random effects: expr ~ (1 | cohort)
+2026-10-27 22:26:21.131633 INFO::Formula for fixed effects: expr ~  cluster + disease + cluster_x_disease
+2026-10-27 22:26:21.132831 INFO::Filter data based on min abundance and min prevalence
+2026-10-27 22:26:21.133929 INFO::Total samples in data: 1314
+2026-10-27 22:26:21.135674 INFO::Min samples required with min abundance for a feature not to be filtered: 0.000000
+2026-10-27 22:26:21.140468 INFO::Total filtered features: 0
+2026-10-27 22:26:21.141851 INFO::Filtered feature names from abundance and prevalence filtering:
+2026-10-27 22:26:21.170519 INFO::Total filtered features with variance filtering: 0
+2026-10-27 22:26:21.172314 INFO::Filtered feature names from variance filtering:
+2026-10-27 22:26:21.173637 INFO::Running selected normalization method: NONE
+2026-10-27 22:26:21.174811 INFO::Bypass z-score application to metadata
+2026-10-27 22:26:21.176008 INFO::Running selected transform method: NONE
+2026-10-27 22:26:21.177245 INFO::Running selected analysis method: LM
+2026-10-27 22:26:21.17858 INFO::Creating cluster of 4 R processes
+2026-10-27 22:26:26.977771 INFO::Counting total values for each feature
+2026-10-27 22:26:27.004244 INFO::Writing filtered data to file results/maaslin2/mmuphin/features/filtered_data.tsv
+2026-10-27 22:26:27.510631 INFO::Writing filtered, normalized data to file results/maaslin2/mmuphin/features/filtered_data_norm.tsv
+2026-10-27 22:26:28.023867 INFO::Writing filtered, normalized, transformed data to file results/maaslin2/mmuphin/features/filtered_data_norm_transformed.tsv
+2026-10-27 22:26:28.569478 INFO::Writing residuals to file results/maaslin2/mmuphin/fits/residuals.rds
+2026-10-27 22:26:28.651694 INFO::Writing fitted values to file results/maaslin2/mmuphin/fits/fitted.rds
+2026-10-27 22:26:28.666584 INFO::Writing extracted random effects to file results/maaslin2/mmuphin/fits/ranef.rds
+2026-10-27 22:26:28.668849 INFO::Writing all results to file (ordered by increasing q-values): results/maaslin2/mmuphin/all_results.tsv
+2026-10-27 22:26:28.678045 INFO::Writing the significant results (those which are less than or equal to the threshold of 0.250000 ) to file (ordered by increasing q-values): results/maaslin2/mmuphin/significant_results.tsv

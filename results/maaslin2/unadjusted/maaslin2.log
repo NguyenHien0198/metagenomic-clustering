@@ -1,0 +1,42 @@
+2026-10-27 22:26:12.645485 INFO::Writing function arguments to log file
+2026-10-27 22:26:12.678839 DEBUG::Function arguments
+2026-10-27 22:26:12.6851 DEBUG::Output folder: results/maaslin2/unadjusted
+2026-10-27 22:26:12.685933 DEBUG::Min Abundance: -Inf
+2026-10-27 22:26:12.686591 DEBUG::Min Prevalence: 0.000000
+2026-10-27 22:26:12.687227 DEBUG::Normalization: NONE
+2026-10-27 22:26:12.687822 DEBUG::Transform: NONE
+2026-10-27 22:26:12.688402 DEBUG::Analysis method: LM
+2026-10-27 22:26:12.689114 DEBUG::Max significance: 0.250000
+2026-10-27 22:26:12.68976 DEBUG::Random effects: cohort
+2026-10-27 22:26:12.690371 DEBUG::Fixed effects: cluster,disease,cluster_x_disease
+2026-10-27 22:26:12.690963 DEBUG::Correction method: BH
+2026-10-27 22:26:12.691782 DEBUG::Standardize: FALSE
+2026-10-27 22:26:12.69252 DEBUG::Cores: 4
+2026-10-27 22:26:12.693129 INFO::Verifying options selected are valid
+2026-10-27 22:26:12.709518 INFO::Determining format of input files
+2026-10-27 22:26:12.710921 INFO::Input format is data samples as rows and metadata samples as rows
+2026-10-27 22:26:12.713614 DEBUG::A total of 1314 samples were found in both the data and metadata
+2026-10-27 22:26:12.714301 DEBUG::Reordering data/metadata to use same sample ordering
+2026-10-27 22:26:12.716687 INFO::Formula for random effects: expr ~ (1 | cohort)
+2026-10-27 22:26:12.718085 INFO::Formula for fixed effects: expr ~  cluster + disease + cluster_x_disease
+2026-10-27 22:26:12.719622 INFO::Filter data based on min abundance and min prevalence
+2026-10-27 22:26:12.720593 INFO::Total samples in data: 1314
+2026-10-27 22:26:12.721755 INFO::Min samples required with min abundance for a feature not to be filtered: 0.000000
+2026-10-27 22:26:12.726217 INFO::Total filtered features: 0
+2026-10-27 22:26:12.727342 INFO::Filtered feature names from abundance and prevalence filtering:
+2026-10-27 22:26:12.739274 INFO::Total filtered features with variance filtering: 0
+2026-10-27 22:26:12.740661 INFO::Filtered feature names from variance filtering:
+2026-10-27 22:26:12.741696 INFO::Running selected normalization method: NONE
+2026-10-27 22:26:12.742707 INFO::Bypass z-score application to metadata
+2026-10-27 22:26:12.743866 INFO::Running selected transform method: NONE
+2026-10-27 22:26:12.744935 INFO::Running selected analysis method: LM
+2026-10-27 22:26:13.439767 INFO::Creating cluster of 4 R processes
+2026-10-27 22:26:19.207856 INFO::Counting total values for each feature
+2026-10-27 22:26:19.231394 INFO::Writing filtered data to file results/maaslin2/unadjusted/features/filtered_data.tsv
+2026-10-27 22:26:19.748682 INFO::Writing filtered, normalized data to file results/maaslin2/unadjusted/features/filtered_data_norm.tsv
+2026-10-27 22:26:20.279744 INFO::Writing filtered, normalized, transformed data to file results/maaslin2/unadjusted/features/filtered_data_norm_transformed.tsv
+2026-10-27 22:26:20.803176 INFO::Writing residuals to file results/maaslin2/unadjusted/fits/residuals.rds
+2026-10-27 22:26:20.883227 INFO::Writing fitted values to file results/maaslin2/unadjusted/fits/fitted.rds
+2026-10-27 22:26:20.898411 INFO::Writing extracted random effects to file results/maaslin2/unadjusted/fits/ranef.rds
+2026-10-27 22:26:20.900798 INFO::Writing all results to file (ordered by increasing q-values): results/maaslin2/unadjusted/all_results.tsv
+2026-10-27 22:26:20.910492 INFO::Writing the significant results (those which are less than or equal to the threshold of 0.250000 ) to file (ordered by increasing q-values): results/maaslin2/unadjusted/significant_results.tsv
