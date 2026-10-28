@@ -3,12 +3,15 @@
 - **Registration:** https://osf.io/vr5bp (plan v1.2.1, git tag `prereg-v1.2.1`, commit `d2151b1`).
 - **This record:** 27 Oct 2026, written after E0, E1 and E2 were completed and before the paper was drafted.
 - **Use:** it is the source text for the time-stamped OSF update and the paper's supplement (plan §11).
-- **Posted:** as an update to the OSF registration on 27 Oct 2026; the OSF update is authoritative where it differs from this file.
+- **Posted:** as updates to the OSF registration. The OSF updates are authoritative where they differ from this file.
+  - Sections A–D: 27 Oct 2026.
+  - Section E: 28 Oct 2026.
 
-The entries fall into three classes:
+The entries fall into four classes:
 - **Deviation:** something the plan specifies that was done differently or not done.
 - **Clarification:** a detail the plan does not fix. It was decided before the result it affects was seen, unless stated otherwise.
 - **Administrative:** no effect on any analysis.
+- **Exploratory:** analyses outside the confirmatory tests, chosen after the confirmatory results were seen.
 
 None of the entries changes a registered decision. H1, H1b, H2 and H3 are not supported under the registered rules, and no entry would reverse those outcomes; the reasons are given per entry.
 
