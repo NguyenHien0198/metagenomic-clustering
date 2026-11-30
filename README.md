@@ -1,73 +1,53 @@
-# mgclust — Cấu trúc cụm của hệ vi sinh đường ruột trên không gian biểu diễn học sâu
+# mgclust — are deep-learning gut microbiome clusters reproducible and diagnostically useful?
 
-Mã nguồn của nghiên cứu.
+Code, analysis plan and result tables for the pre-registered study *"Are deep-learning gut microbiome clusters reproducible and diagnostically useful? A pre-registered multi-cohort test"* (Nguyen HTT, Pahamak P, Nguyen HT).
 
-**Đăng ký trước (OSF):** https://osf.io/vr5bp (bản đăng ký, ngày 14/10/2026, đang embargo); project đi kèm: https://osf.io/ysqke. Kế hoạch phân tích đã đăng ký: `docs/analysis_plan.md` tại tag `prereg-v1.2.1`.
+- **Pre-registration (OSF):** https://osf.io/vr5bp. The registered analysis plan is `docs/analysis_plan.md` at tag `prereg-v1.2.1`.
+- **Deviations from the plan:** `docs/deviations.md`.
+- **Data:** public shotgun metagenomes from curatedMetagenomicData 3.20 (MetaPhlAn 3). Raw data are not stored here; `R/01_build_dataset.R` downloads and rebuilds them.
 
-## Cấu trúc thư mục
+## Layout
 
 ```
-R/          Tải dữ liệu (curatedMetagenomicData), PERMANOVA, sau này: DMM, MMUPHin, ANCOM-BC2, SparseDOSSA2
-src/mgclust Thư viện Python: nạp dữ liệu, tiền xử lý (Pipeline), mô hình
-scripts/    Các bước phân tích chạy từ dòng lệnh
-data/       Dữ liệu sinh ra bởi R/01 (không đưa lên git; tạo lại bằng script)
-results/    Bảng, hình, sessionInfo
-docs/       Kế hoạch phân tích (đăng ký OSF), ghi chú
-logs/       Log các lần chạy
+R/            data download (curatedMetagenomicData), PERMANOVA, simulation (SparseDOSSA2), PAM–JSD/DMM,
+              MMUPHin, MaAsLin2, ANCOM-BC2
+src/mgclust/  Python library: data loading, preprocessing (CLR pipeline), autoencoder, clustering,
+              prediction strength, replication, diagnostic models
+scripts/      analysis steps (numbered in run order) and shell drivers (run_*.sh)
+docs/         analysis plan, deviations, results notes
+results/      tables (results/tables), figures, per-sample predictions, sessionInfo
 ```
 
-## Cài đặt (Windows)
+## Installation (tested on Windows 11; R 4.6.1, Bioconductor 3.23, Python 3.12)
 
 ```bash
-winget install RProject.R            # R 4.6.1 / Bioconductor 3.23
-winget install astral-sh.uv
 Rscript R/00_install_packages.R      # curatedMetagenomicData, MMUPHin, ANCOMBC, DirichletMultinomial, vegan
-uv sync --python 3.12                # numpy, scikit-learn, PyTorch (CPU), skorch, umap-learn, scikit-bio
+Rscript -e "BiocManager::install('Maaslin2')"
+Rscript R/00b_install_sparsedossa2.R # SparseDOSSA2 from GitHub (removed from Bioconductor 3.23)
+uv sync --python 3.12                # Python dependencies pinned in uv.lock
 ```
 
-## Chạy lại Nội dung 1
+Set `RSCRIPT` if Rscript is not at `C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe`.
 
-```bash
-Rscript R/01_build_dataset.R         # lọc mẫu, tải độ phong phú, bảng luồng chọn mẫu
-uv run python scripts/02_describe.py # thống kê mô tả theo cohort, ảnh hưởng ngưỡng prevalence
-Rscript R/02_permanova.R             # R² của cohort và bệnh (Aitchison)
-```
+## Reproducing the analyses
 
-## Tiêu chí chọn mẫu (R/01_build_dataset.R)
-
-1. Nghiên cứu có nhãn CRC hoặc IBD trong curatedMetagenomicData 3.20 (MetaPhlAn 3).
-2. Chỉ giữ ca bệnh và đối chứng khoẻ mạnh (loại adenoma, T2D, …).
-3. Mẫu phân; người lớn (≥ 18 tuổi); không dùng kháng sinh tại thời điểm lấy mẫu.
-4. Một mẫu cho mỗi cá thể (lần lấy mẫu sớm nhất).
-5. Cohort đủ điều kiện **chẩn đoán** nếu có ≥ 20 ca bệnh và ≥ 20 đối chứng; đủ điều kiện **gom cụm trong nhóm bệnh** nếu có ≥ 20 ca bệnh.
-
-## Kết quả Nội dung 1 (06/10/2026)
-
-| Bộ dữ liệu | Cohort | Mẫu | Bệnh / đối chứng | Quốc gia |
-|---|---|---|---|---|
-| CRC | 10 (đều đủ điều kiện chẩn đoán) | 1.314 | 660 / 654 | JPN, CHN, DEU, FRA, AUT, USA, CAN, IND, ITA |
-| IBD | 5 (chỉ NielsenHB_2014 đủ điều kiện chẩn đoán) | 912 | 640 / 272 | NLD, DNK, ESP, CHN, USA |
-
-- **Mẫu trùng:** 78/80 mẫu của ThomasAM_2019_c trùng với YachidaS_2019 (r > 0,999, cùng người được giải trình tự lại) → loại cả cohort ThomasAM_2019_c. Nếu không loại, AUC LOCO của cohort này là 1,000 (rò rỉ dữ liệu). Thêm 1 cặp trùng trong GuptaA_2019 và 1 cặp trong NielsenHB_2014. Danh sách: `results/tables/*_near_duplicates.csv`.
-- PERMANOVA (Aitchison, biên): CRC — cohort R² = 0,087, bệnh R² = 0,005; IBD bệnh nhân — cohort R² = 0,054.
-- Với ngưỡng prevalence 10%: CRC giữ khoảng 220 loài (khoảng 98% độ phong phú).
-- GuptaA_2019 và HanniganGD_2017 có độ sâu giải trình tự thấp (6–9 triệu reads) và độ phong phú loài thấp (~45 loài/mẫu).
-
-## Kết quả Nội dung 2 — phân lớp đối chứng (cấu hình A, đặc trưng CLR, CRC)
-
-`uv run python scripts/03_baseline_classification.py` (khoảng 12 phút, CPU)
-
-| Giao thức | LASSO | Rừng ngẫu nhiên |
+| Step | Command | What it does |
 |---|---|---|
-| Trong cohort (5-fold × 10), AUC trung vị qua 10 cohort | 0,730 | 0,763 |
-| LOCO, chuẩn hoá toàn cục, AUC trung vị | 0,740 | 0,766 |
-| LOCO, chuẩn hoá theo từng cohort, AUC trung vị | 0,771 | 0,802 |
+| Data | `Rscript R/01_build_dataset.R` | sample selection, de-duplication, selection flow |
+| Description | `uv run python scripts/02_describe.py`; `Rscript R/02_permanova.R` | cohort summaries; PERMANOVA |
+| Baseline | `uv run python scripts/03_baseline_classification.py` | species-level diagnostic baseline |
+| E0 calibration | `bash scripts/run_e0_registered.sh` | SparseDOSSA2 simulations (R/07, R/03) and calibration of all methods |
+| E1 existence and replication | `bash scripts/run_e1.sh`; `uv run python scripts/08_e1_summary.py`; `scripts/09_gap_statistic.py` | AE-16/PCA-16 + GMM, PAM–JSD, DMM, k-means; prediction strength vs Gaussian null; LOCO |
+| E2 diagnosis | `bash scripts/run_e2.sh` | configurations A–D, LOCO and within-cohort |
+| Visualisation | `uv run python scripts/10_visualise.py` | UMAP maps |
+| MaAsLin2 / ANCOM-BC2 | `scripts/11_maaslin2_input.py`; `R/09_maaslin2_interaction.R`; `R/10_ancombc2_enterotype.R` | exploratory differential abundance |
+| Exploratory robustness | `bash scripts/run_exploratory.sh`; `bash scripts/run_exploratory_loco.sh` | variants listed in `docs/deviations.md` §E |
+| Paper outputs | `scripts/14_paper_figures.py`; `scripts/15_additional_files.py`; `scripts/16_table1.py` | figures, additional files, Table 1 (written to `paper/`) |
 
-Không có khác biệt có ý nghĩa giữa LASSO và RF, hay giữa hai cách chuẩn hoá (Wilcoxon qua 10 cohort, p = 0,32–0,85). HanniganGD_2017 gần như không phân biệt được (AUC ≈ 0,5). Dự đoán từng mẫu được lưu ở `results/predictions/` để so sánh cặp với các cấu hình B–D sau này.
+Seeds are fixed (2026 plus the replicate index). Shell drivers keep checkpoints and can be re-run to resume. Software versions are recorded in `uv.lock` and `results/sessionInfo_*.txt`.
 
-Gom cụm đối chứng (PAM–JSD, DMM, k-means) **chưa chạy trên dữ liệu thật** — chỉ chạy sau khi đăng ký kế hoạch phân tích (`docs/analysis_plan.md`) trên OSF.
+Scripts named `test_*`, `debug_*` and `explore_*` were used during development on simulated data or metadata only.
 
-## Ghi chú kỹ thuật
+## Licence
 
-- `returnSamples()` loại khoảng 8–9 loài hiếm không khớp với cây phân loại khi gộp cohort, và thêm hậu tố cho các tên loài rút gọn bị trùng (xem `logs/01_build_dataset.log`).
-- SparseDOSSA2 đã bị gỡ khỏi Bioconductor 3.23; cài từ GitHub (`biobakery/SparseDOSSA2`) khi bắt đầu Nội dung 3, có thể cần Rtools.
+MIT (see `LICENSE`). Please cite the paper and the Zenodo archive (`CITATION.cff`).

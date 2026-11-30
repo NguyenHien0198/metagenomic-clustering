@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper and this software archive."
+title: "mgclust: code for 'Are deep-learning gut microbiome clusters reproducible and diagnostically useful? A pre-registered multi-cohort test'"
+type: software
+license: MIT
+version: 1.0.0
+authors:
+  - family-names: Nguyen
+    given-names: Hien Thanh Thi
+    affiliation: Can Tho University
+  - family-names: Pahamak
+    given-names: Pitchayakit
+    affiliation: King Mongkut's University of Technology Thonburi
+  - family-names: Nguyen
+    given-names: Hai Thanh
+    affiliation: Can Tho University
+identifiers:
+  - type: url
+    value: "https://osf.io/vr5bp"
+    description: "Pre-registration (OSF)"
+keywords:
+  - gut microbiome
+  - metagenomics
+  - clustering
+  - autoencoder
+  - enterotypes
+  - pre-registration
