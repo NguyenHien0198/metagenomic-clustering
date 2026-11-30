@@ -50,4 +50,4 @@ Scripts named `test_*`, `debug_*` and `explore_*` were used during development o
 
 ## Licence
 
-MIT (see `LICENSE`). Please cite the paper and the Zenodo archive (`CITATION.cff`).
+MIT (see `LICENSE`). Please cite the paper and the Zenodo archive, https://doi.org/10.5281/zenodo.24673997 (`CITATION.cff`).

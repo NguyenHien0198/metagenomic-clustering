@@ -4,6 +4,8 @@ title: "mgclust: code for 'Are deep-learning gut microbiome clusters reproducibl
 type: software
 license: MIT
 version: 1.0.0
+doi: 10.5281/zenodo.24673997
+repository-code: "https://github.com/NguyenHien0198/metagenomic-clustering"
 authors:
   - family-names: Nguyen
     given-names: Hien Thanh Thi
