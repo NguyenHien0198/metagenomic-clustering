@@ -6,7 +6,7 @@ AF3  E0 calibration: per-replicate runs and summaries for all five methods      
 AF4  E1: decisions, per-unit results, classical baselines, comparisons, gap statistic, quality (xlsx)
 AF5  Fig. S1: UMAP maps of the AE-16 and PCA-16 latent spaces                                  (pdf)
 AF6  E2: LOCO tests and per-cohort results, within-cohort CV, MaAsLin2 interaction            (xlsx)
-AF7  exploratory analyses: H1 variants, LOCO of the per-cohort-standardised split, ANCOM-BC2  (xlsx)
+AF7  exploratory analyses: H1 variants, LOCO of the per-cohort-standardised split, ANCOM-BC2, VAE + silhouette (xlsx)
 Each workbook starts with a README sheet describing its sheets.
 
 Run: uv run python scripts/15_additional_files.py
@@ -68,6 +68,9 @@ WORKBOOKS = {
         ("ancombc2_drivers", "ancombc2_enterotype_drivers.csv", "Enterotype drivers and Faecalibacterium: LFC between AE halves; ARI with PAM–JSD"),
         ("ancombc2_crc_all", "ancombc2_crc_all.csv", "ANCOM-BC2 all genera, CRC-all (cluster + disease, random intercept cohort)"),
         ("ancombc2_ibd", "ancombc2_ibd_patients.csv", "ANCOM-BC2 all genera, IBD-patients"),
+        ("vae_silhouette_summary", "vae_silhouette_summary.csv", "VAE + K-means, K by silhouette (2-20, min cluster 5%): summary per simulated scenario (n = 650)"),
+        ("vae_silhouette_sim", "vae_silhouette_sim.csv", "VAE + silhouette: per simulated dataset, with Gaussian-null quantiles"),
+        ("vae_silhouette_real", "vae_silhouette_real.csv", "VAE + silhouette: per real dataset and seed (unadjusted), with Gaussian-null quantiles"),
     ],
 }
 

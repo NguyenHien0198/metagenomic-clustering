@@ -1,0 +1,7 @@
+scenario,n,k_sel_ge2,k_sel_median,k_correct,silhouette_median,split_ari_median,null_sil_q95_median,exceeds_null,ari_truth_median
+clusters_k2_s2,50,1.0,8.0,0.24,0.2,0.358,0.202,0.28,0.051
+clusters_k3_s1,50,1.0,5.5,0.1,0.196,0.362,0.197,0.16,0.05
+clusters_k3_s2,50,1.0,7.0,0.02,0.201,0.391,0.205,0.24,0.005
+clusters_k3_s3,50,1.0,8.5,0.08,0.198,0.354,0.181,0.68,0.238
+null_gradient,50,1.0,7.0,0.0,0.216,0.409,0.206,0.4,
+null_plain,50,1.0,6.5,0.0,0.209,0.389,0.202,0.28,

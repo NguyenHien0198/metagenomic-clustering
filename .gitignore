@@ -25,3 +25,5 @@ results/e2/loco/
 results/e2/within/
 results/exploratory/h1_units/
 results/exploratory/loco_units/
+results/exploratory/vae_silhouette/
+results/exploratory/*.log

@@ -121,3 +121,11 @@ Seeds are fixed per unit, so the results do not depend on either interruption.
   - ANCOM-BC2 on the AE k = 2 split, compared with enterotype drivers and PAM–JSD.
 - Not run: other prevalence thresholds, half-minimum zero replacement, NielsenHB_2014. The random forest was already run as the E2 secondary learner.
 - All are exploratory and enter no decision.
+
+**E2. VAE + K-means with silhouette-based K selection (not in the registered list), added 1 Dec 2026 during manuscript preparation, after all confirmatory results were known.**
+- *Purpose:* test empirically the model-selection rule described for Qiao & Ma (2026): K-means on VAE latent means, K = 2–20, K chosen by the highest average silhouette among solutions with smallest cluster ≥ 5%.
+- *Implementation:* `scripts/19_vae_silhouette_null.py`. VAE with the registered AE encoder/decoder sizes (128, 64), latent 16, KL weight 1, same training and early stopping as the AE. Their exact architecture was not available, so the rule is reimplemented, not their model.
+- *Statistics:* silhouette at the selected K; split-half ARI (median of 20 random half splits); both compared with the 95th percentile on Gaussian data with the latent mean and covariance (50 null datasets for simulations, 100 for real data).
+- *Data:* 50 replicates of six E0 scenarios at n = 650 (null, gradient, k = 2 s2, k = 3 s1–s3); CRC-all, CRC-patients and IBD-patients, unadjusted, five seeds.
+- *Result:* K ≥ 2 in 100% of simulated datasets including all structureless ones; both statistics exceeded the Gaussian null in 28% (null) and 40% (gradient) of structureless datasets. Real data: 5/5, 1/5 and 4/5 seeds exceeded the null; not interpretable given the simulated false-positive rate.
+- Exploratory; enters no decision.
