@@ -1,6 +1,6 @@
 # mgclust — are deep-learning gut microbiome clusters reproducible and diagnostically useful?
 
-Code, analysis plan and result tables for the pre-registered study *"Are deep-learning gut microbiome clusters reproducible and diagnostically useful? A pre-registered multi-cohort test"* (Nguyen HTT, Pahamak P, Nguyen HT).
+Code, analysis plan and result tables for the pre-registered study *"Are deep-learning gut microbiome clusters reproducible and diagnostically useful? A pre-registered multi-cohort test"* (Nguyen HTT, Nguyen HT).
 
 - **Pre-registration (OSF):** https://osf.io/vr5bp. The registered analysis plan is `docs/analysis_plan.md` at tag `prereg-v1.2.1`.
 - **Deviations from the plan:** `docs/deviations.md`.

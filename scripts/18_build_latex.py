@@ -62,10 +62,9 @@ PREAMBLE = r"""\documentclass[11pt]{article}
 \linenumbers
 
 \title{@@TITLE@@}
-\author{Hien Thanh Thi Nguyen\textsuperscript{1}, Pitchayakit Pahamak\textsuperscript{2},
+\author{Hien Thanh Thi Nguyen\textsuperscript{1},
 Hai Thanh Nguyen\textsuperscript{1,*}\\[1ex]
 \small \textsuperscript{1}Can Tho University, Can Tho, Vietnam\\
-\small \textsuperscript{2}King Mongkut's University of Technology Thonburi, Bangkok, Thailand\\
 \small \textsuperscript{*}Corresponding author: Hai Thanh Nguyen, \href{mailto:nthai.cit@ctu.edu.vn}{nthai.cit@ctu.edu.vn}}
 \date{}
 
