@@ -137,6 +137,10 @@ def main():
     marker = "\\section{Supplementary Information}"
     assert marker in body, "Supplementary Information section not found"
     body = body.replace(marker, fig_block + marker, 1)
+    # back matter (Supplementary Information onwards) is unnumbered
+    front, back = body.split(marker, 1)
+    back = re.sub(r"\\(sub)?section\{", r"\\\1section*{", marker + back)
+    body = front + back
 
     # pandoc longtables -> tabular scaled down to the text width (all tables fit on one page; captions are the
     # bold "Table n." paragraph right above, so the table is kept in place rather than floated)
