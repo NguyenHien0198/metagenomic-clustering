@@ -49,6 +49,7 @@ PREAMBLE = r"""\documentclass[11pt]{article}
 \usepackage{array}
 \usepackage{calc}
 \usepackage{adjustbox}
+\usepackage{pdflscape}
 \usepackage[round]{natbib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xurl}
@@ -144,11 +145,30 @@ def main():
         head, rest = content.split("\\endhead", 1)
         rows = rest.split("\\endlastfoot", 1)[1]
         head = head.replace("\\midrule\\noalign{}", "\\midrule")
+        lines = [ln.rstrip() for ln in (head + rows).splitlines() if ln.rstrip().endswith("\\\\")]
+        if max(len(ln) for ln in lines) > 260:  # text-heavy table: wrapped columns on a landscape page
+            cells = [ln[:-2].split(" & ") for ln in lines]
+            ncol = max(len(r) for r in cells)
+            w = [max(len(r[j]) for r in cells if len(r) == ncol) ** 0.5 for j in range(ncol)]
+            usable = 0.98 - 0.012 * ncol
+            spec = "@{}" + "".join(f">{{\\raggedright\\arraybackslash}}p{{{usable * x / sum(w):.3f}\\linewidth}}"
+                                   for x in w) + "@{}"
+            tab = f"\\begin{{tabular}}{{{spec}}}\n{head.strip()}\n{rows.strip()}\n\\bottomrule\n\\end{{tabular}}"
+            return "@@WIDE@@\n" + tab + "\n@@ENDWIDE@@"
         tab = (f"\\begin{{tabular}}{{{spec}}}\n{head.strip()}\n{rows.strip()}\n\\bottomrule\n\\end{{tabular}}")
         return ("\\begin{center}\\footnotesize\\singlespacing\\setlength{\\tabcolsep}{4pt}\n\\begin{adjustbox}{max width=\\textwidth}\n" + tab
                 + "\n\\end{adjustbox}\n\\end{center}")
     body = re.sub(r"\\begin\{longtable\}\[\]\{(.*?)\}\n(.*?)\\end\{longtable\}", to_tabular, body, flags=re.S)
     body = body.replace("\\toprule\\noalign{}", "\\toprule").replace("\\bottomrule\\noalign{}\n", "")
+
+    # wide tables: move the bold "Table n." caption paragraph and the table onto a landscape page
+    def to_landscape(m):
+        return ("\\begin{landscape}\n\\noindent " + m.group(1) + "\n\n\\vspace{1ex}\n"
+                "{\\scriptsize\\singlespacing\\setlength{\\tabcolsep}{3pt}\n\\noindent " + m.group(2)
+                + "\n}\n\\end{landscape}")
+    body = re.sub(r"(\\textbf\{Table \d+\.\}[^\n]*)\n\n\{\\def\\LTcaptype\{none\}[^\n]*\n@@WIDE@@\n(.*?)\n@@ENDWIDE@@\n\}",
+                  to_landscape, body, flags=re.S)
+    assert "@@WIDE@@" not in body, "wide table without a preceding Table caption"
 
     # bare URLs -> \url{} so they can break across lines (pandoc leaves them as plain text)
     body = re.sub(r"(?<![{=])(https?://[^\s,;)}]+?)(?=[.]?(?:\s|$|[,;)]))", r"\\url{\1}", body)

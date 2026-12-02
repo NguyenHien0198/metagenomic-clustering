@@ -68,9 +68,12 @@ WORKBOOKS = {
         ("ancombc2_drivers", "ancombc2_enterotype_drivers.csv", "Enterotype drivers and Faecalibacterium: LFC between AE halves; ARI with PAM–JSD"),
         ("ancombc2_crc_all", "ancombc2_crc_all.csv", "ANCOM-BC2 all genera, CRC-all (cluster + disease, random intercept cohort)"),
         ("ancombc2_ibd", "ancombc2_ibd_patients.csv", "ANCOM-BC2 all genera, IBD-patients"),
-        ("vae_silhouette_summary", "vae_silhouette_summary.csv", "VAE + K-means, K by silhouette (2-20, min cluster 5%): summary per simulated scenario (n = 650)"),
-        ("vae_silhouette_sim", "vae_silhouette_sim.csv", "VAE + silhouette: per simulated dataset, with Gaussian-null quantiles"),
-        ("vae_silhouette_real", "vae_silhouette_real.csv", "VAE + silhouette: per real dataset and seed (unadjusted), with Gaussian-null quantiles"),
+        ("vae2_summary", "vae_silhouette_summary_l2r.csv", "VAE (2-d latent, CLR + robust scaling) + K-means, K by silhouette (2-20, min cluster 5%): summary per simulated scenario (n = 650)"),
+        ("vae2_sim", "vae_silhouette_sim_l2r.csv", "VAE 2-d + silhouette: per simulated dataset, with Gaussian-null quantiles"),
+        ("vae2_real", "vae_silhouette_real_l2r.csv", "VAE 2-d + silhouette: per real dataset and seed (unadjusted), with Gaussian-null quantiles"),
+        ("vae16_summary", "vae_silhouette_summary.csv", "Sensitivity: VAE 16-d latent (CLR + z-scores) + silhouette, summary per simulated scenario"),
+        ("vae16_sim", "vae_silhouette_sim.csv", "Sensitivity: VAE 16-d + silhouette, per simulated dataset"),
+        ("vae16_real", "vae_silhouette_real.csv", "Sensitivity: VAE 16-d + silhouette, per real dataset and seed"),
     ],
 }
 

@@ -122,10 +122,13 @@ Seeds are fixed per unit, so the results do not depend on either interruption.
 - Not run: other prevalence thresholds, half-minimum zero replacement, NielsenHB_2014. The random forest was already run as the E2 secondary learner.
 - All are exploratory and enter no decision.
 
-**E2. VAE + K-means with silhouette-based K selection (not in the registered list), added 1 Dec 2026 during manuscript preparation, after all confirmatory results were known.**
-- *Purpose:* test empirically the model-selection rule described for Qiao & Ma (2026): K-means on VAE latent means, K = 2–20, K chosen by the highest average silhouette among solutions with smallest cluster ≥ 5%.
-- *Implementation:* `scripts/19_vae_silhouette_null.py`. VAE with the registered AE encoder/decoder sizes (128, 64), latent 16, KL weight 1, same training and early stopping as the AE. Their exact architecture was not available, so the rule is reimplemented, not their model.
+**E2. VAE + K-means with silhouette-based K selection (not in the registered list), added 1–2 Dec 2026 during manuscript preparation, after all confirmatory results were known.**
+- *Purpose:* test empirically the model-selection rule of Qiao & Ma (medRxiv 2026, doi:10.64898/2026.03.17.26348604, sections 2.2–2.3): K-means on VAE latent means, K = 2–20, K chosen by the highest average silhouette; minimum cluster size 5% (applied by them during interpretation, here automatically).
+- *Implementation:* `scripts/19_vae_silhouette_null.py`.
+  - Primary variant `l2r` (as in Qiao & Ma): 2-dimensional latent space; CLR followed by robust scaling.
+  - Sensitivity variant `l16`: 16-dimensional latent space, CLR + z-scores. This was run first (1 Dec), before the full text of Qiao & Ma was available; the 2-dimensional variant was added on 2 Dec after reading it.
+  - Both: hidden layers 128 and 64 as the registered AE (their sizes not fully reported), KL weight 1.
 - *Statistics:* silhouette at the selected K; split-half ARI (median of 20 random half splits); both compared with the 95th percentile on Gaussian data with the latent mean and covariance (50 null datasets for simulations, 100 for real data).
 - *Data:* 50 replicates of six E0 scenarios at n = 650 (null, gradient, k = 2 s2, k = 3 s1–s3); CRC-all, CRC-patients and IBD-patients, unadjusted, five seeds.
-- *Result:* K ≥ 2 in 100% of simulated datasets including all structureless ones; both statistics exceeded the Gaussian null in 28% (null) and 40% (gradient) of structureless datasets. Real data: 5/5, 1/5 and 4/5 seeds exceeded the null; not interpretable given the simulated false-positive rate.
+- *Result (l2r):* K ≥ 2 in 100% of simulated datasets; median silhouette about 0.35 with or without planted clusters; both statistics exceeded the Gaussian null in 14% of structureless datasets; real data 0/5, 2/5 and 1/5 seeds. *(l16):* 28–40% and 5/5, 1/5, 4/5.
 - Exploratory; enters no decision.

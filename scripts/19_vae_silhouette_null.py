@@ -15,9 +15,15 @@ A solution "exceeds the null" if both observed statistics exceed the null 95th p
 
 Outputs: results/exploratory/vae_silhouette/{sim,real}_units/*.csv,
          results/tables/vae_silhouette_{sim,real}.csv and vae_silhouette_summary.csv
-Run: uv run python scripts/19_vae_silhouette_null.py sim  --reps 50 --jobs 18
-     uv run python scripts/19_vae_silhouette_null.py real --jobs 15
-     uv run python scripts/19_vae_silhouette_null.py summary
+Variants (--variant):
+  l2r : as in Qiao & Ma (medRxiv 2026, sections 2.2-2.3): 2-dimensional latent space; CLR followed by robust
+        scaling (median / IQR) instead of z-scores. Primary.
+  l16 : 16-dimensional latent space, CLR + z-scores (registered AE settings). Sensitivity.
+Outputs of l16 keep the original names (sim_units/, vae_silhouette_sim.csv, ...); l2r adds the suffix _l2r.
+
+Run: uv run python scripts/19_vae_silhouette_null.py sim  --variant l2r --reps 50 --jobs 18
+     uv run python scripts/19_vae_silhouette_null.py real --variant l2r --jobs 15
+     uv run python scripts/19_vae_silhouette_null.py summary --variant l2r
 """
 import argparse
 import os
@@ -32,6 +38,7 @@ from joblib import Parallel, delayed
 from sklearn.cluster import KMeans
 from sklearn.metrics import adjusted_rand_score, silhouette_score
 from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import RobustScaler
 from torch import nn
 
 from mgclust.autoencoder import AutoencoderEmbedding, _mlp
@@ -166,21 +173,36 @@ def analyse(Z, seed, n_null):
                  "exceeds_null": bool(sil > q_sil and ari > q_ari)}
 
 
+VARIANTS = {"l16": (16, False), "l2r": (2, True)}  # latent dimension, robust scaling
+
+
+def suffix(variant):
+    return "" if variant == "l16" else f"_{variant}"
+
+
 def clr():
     return make_pipeline(PrevalenceFilter(0.10), CLRTransformer())
 
 
-def sim_unit(path, n_null):
+def embed(X, seed, variant):
+    dim, robust = VARIANTS[variant]
+    C = clr().fit_transform(X)
+    if robust:
+        C = RobustScaler().fit_transform(C)
+    return VAEEmbedding(latent_dim=dim, seed=seed, standardize=not robust).fit_transform(C)
+
+
+def sim_unit(path, n_null, variant):
     torch.set_num_threads(1)
     name = path.name.replace(".csv.gz", "")
-    out = OUT / "sim_units" / f"{name}.csv"
+    out = OUT / f"sim_units{suffix(variant)}" / f"{name}.csv"
     if out.exists():
         return pd.read_csv(out).iloc[0].to_dict()
     scenario, rep = re.match(r"(.+)_rep(\d+)", name).groups()
     seed = 2026 + int(rep)
     X = pd.read_csv(path).set_index("sample_id").to_numpy()
     truth = pd.read_csv(path.parent / f"{name}_truth.csv")["truth"].to_numpy()
-    Z = VAEEmbedding(latent_dim=16, seed=seed).fit_transform(clr().fit_transform(X))
+    Z = embed(X, seed, variant)
     lab, row = analyse(Z, seed, n_null)
     true_k = int(re.search(r"_k(\d)_", scenario).group(1)) if scenario.startswith("clusters") else 1
     row = {"scenario": scenario, "rep": int(rep), "true_k": true_k, **row,
@@ -189,23 +211,24 @@ def sim_unit(path, n_null):
     return row
 
 
-def real_unit(name, seed, n_null):
+def real_unit(name, seed, n_null, variant):
     torch.set_num_threads(1)
-    out = OUT / "real_units" / f"{name}_seed{seed}.csv"
+    out = OUT / f"real_units{suffix(variant)}" / f"{name}_seed{seed}.csv"
     if out.exists():
         return pd.read_csv(out).iloc[0].to_dict()
     meta = pd.read_csv(E1 / f"{name}_metadata.csv").set_index("sample_id")
     X = pd.read_csv(E1 / f"{name}_unadjusted.csv.gz").set_index("sample_id").loc[meta.index].to_numpy()
-    Z = VAEEmbedding(latent_dim=16, seed=seed).fit_transform(clr().fit_transform(X))
+    Z = embed(X, seed, variant)
     lab, row = analyse(Z, seed, n_null)
     row = {"dataset": name, "seed": seed, **row}
     pd.DataFrame([row]).to_csv(out, index=False)
     return row
 
 
-def summary():
-    sim = pd.concat([pd.read_csv(p) for p in sorted((OUT / "sim_units").glob("*.csv"))])
-    sim.to_csv(TABLES / "vae_silhouette_sim.csv", index=False)
+def summary(variant):
+    sx = suffix(variant)
+    sim = pd.concat([pd.read_csv(p) for p in sorted((OUT / f"sim_units{sx}").glob("*.csv"))])
+    sim.to_csv(TABLES / f"vae_silhouette_sim{sx}.csv", index=False)
     s = (sim.groupby("scenario")
          .agg(n=("rep", "size"), k_sel_ge2=("k_sel", lambda k: (k >= 2).mean()), k_sel_median=("k_sel", "median"),
               k_correct=("k_sel", lambda k: np.nan), silhouette_median=("silhouette", "median"),
@@ -213,13 +236,13 @@ def summary():
               exceeds_null=("exceeds_null", "mean"), ari_truth_median=("ari_truth", "median"))
          .reset_index())
     s["k_correct"] = sim.assign(c=sim.k_sel == sim.true_k).groupby("scenario")["c"].mean().values
-    s.round(3).to_csv(TABLES / "vae_silhouette_summary.csv", index=False)
+    s.round(3).to_csv(TABLES / f"vae_silhouette_summary{sx}.csv", index=False)
     pd.set_option("display.width", 250)
     print(s.round(3).to_string(index=False))
-    real_files = sorted((OUT / "real_units").glob("*.csv"))
+    real_files = sorted((OUT / f"real_units{sx}").glob("*.csv"))
     if real_files:
         real = pd.concat([pd.read_csv(p) for p in real_files])
-        real.round(3).to_csv(TABLES / "vae_silhouette_real.csv", index=False)
+        real.round(3).to_csv(TABLES / f"vae_silhouette_real{sx}.csv", index=False)
         print(real.round(3).to_string(index=False))
 
 
@@ -229,19 +252,20 @@ def main():
     ap.add_argument("--reps", type=int, default=50)
     ap.add_argument("--jobs", type=int, default=18)
     ap.add_argument("--scenarios", default=",".join(SCENARIOS))
+    ap.add_argument("--variant", choices=list(VARIANTS), default="l2r")
     args = ap.parse_args()
     if args.mode == "summary":
-        return summary()
-    (OUT / f"{args.mode}_units").mkdir(parents=True, exist_ok=True)
+        return summary(args.variant)
+    (OUT / f"{args.mode}_units{suffix(args.variant)}").mkdir(parents=True, exist_ok=True)
     if args.mode == "sim":
         files = [SIM / f"{s}_rep{r:02d}.csv.gz" for s in args.scenarios.split(",") for r in range(1, args.reps + 1)]
         files = [f for f in files if f.exists()]
         print(len(files), "simulated datasets", flush=True)
-        Parallel(n_jobs=args.jobs, verbose=5)(delayed(sim_unit)(f, 50) for f in files)
+        Parallel(n_jobs=args.jobs, verbose=5)(delayed(sim_unit)(f, 50, args.variant) for f in files)
     else:
         units = [(d, 2026 + s) for d in ("crc_all", "crc_patients", "ibd_patients") for s in range(5)]
-        Parallel(n_jobs=args.jobs, verbose=5)(delayed(real_unit)(d, s, 100) for d, s in units)
-    summary()
+        Parallel(n_jobs=args.jobs, verbose=5)(delayed(real_unit)(d, s, 100, args.variant) for d, s in units)
+    summary(args.variant)
 
 
 if __name__ == "__main__":
